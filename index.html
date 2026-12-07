@@ -1,0 +1,2068 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Yahoo奇摩新聞 - 即時新聞、焦點頭條</title>
+<style>
+  :root {
+    --yahoo-purple: #6001d2;
+    --yahoo-purple-dark: #4a00a3;
+    --yahoo-blue: #0f69ff;
+    --bg-gray: #f2f4f7;
+    --card-bg: #ffffff;
+    --text-main: #1d2228;
+    --text-sub: #5b636a;
+    --text-muted: #8a929a;
+    --border-color: #e4e7eb;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-gray);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 頂部 Yahoo 奇摩新聞導覽列 */
+  header.yahoo-header {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    height: 50px;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 4px 6px 4px 0;
+  }
+
+  .yahoo-logo {
+    font-weight: 900;
+    font-size: 21px;
+    letter-spacing: -0.5px;
+    color: var(--yahoo-purple);
+    font-style: italic;
+  }
+
+  .yahoo-news-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    padding-left: 6px;
+    border-left: 1.5px solid #d0d5dd;
+  }
+
+  /* 魔術暗號偽裝區 */
+  .magic-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 86px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background: var(--yahoo-purple);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: background 0.2s, transform 0.15s;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(96, 1, 210, 0.2);
+  }
+
+  .magic-pill-btn.active-cue {
+    background: #1d2228;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .magic-pill-btn.revealed {
+    background: #0f69ff;
+    font-size: 15px;
+  }
+
+  .remain-badge {
+    font-size: 11px;
+    opacity: 0.72;
+    margin-left: 5px;
+    font-weight: 500;
+  }
+
+  /* 分類導覽列 */
+  .nav-tabs {
+    display: flex;
+    overflow-x: auto;
+    padding: 0 10px;
+    gap: 4px;
+    scrollbar-width: none;
+    border-top: 1px solid #f2f4f7;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    flex: 0 0 auto;
+    padding: 8px 11px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-sub);
+    position: relative;
+    cursor: pointer;
+  }
+
+  .nav-tab.active {
+    color: var(--yahoo-purple);
+  }
+  .nav-tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 11px;
+    right: 11px;
+    height: 3px;
+    background: var(--yahoo-purple);
+    border-radius: 2px;
+  }
+
+  /* 暗號提示膠囊列 */
+  .hot-keywords-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #faf9fc;
+    border-bottom: 1px solid var(--border-color);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hot-keywords-bar::-webkit-scrollbar { display: none; }
+
+  .hot-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--yahoo-purple);
+    flex-shrink: 0;
+  }
+
+  .kw-pill {
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #eef0f3;
+    color: #464e56;
+    transition: all 0.25s;
+  }
+
+  .kw-pill.candidate-hint {
+    background: #e5e0f2;
+    color: #3a1c71;
+    font-weight: 600;
+  }
+
+  /* 主容器 */
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding-bottom: 80px;
+  }
+
+  /* 頭條卡片 */
+  .hero-card {
+    background: var(--card-bg);
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .hero-img {
+    width: 100%;
+    height: 205px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    padding: 16px;
+    color: #fff;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .hero-img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.22) 60%, rgba(0,0,0,0.05) 100%);
+  }
+
+  .hero-caption {
+    position: relative;
+    z-index: 2;
+  }
+
+  .badge-tag {
+    display: inline-block;
+    background: var(--yahoo-purple);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+
+  .hero-title {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+  }
+
+  .hero-meta {
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* 一般新聞列表 */
+  .news-list {
+    background: var(--card-bg);
+  }
+
+  .news-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .news-item:active {
+    background: #f7f8fa;
+  }
+
+  .news-item-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .news-item-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-main);
+    margin: 0 0 8px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .news-item-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .news-thumb {
+    width: 104px;
+    height: 76px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.92);
+    font-size: 12px;
+    font-weight: 700;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .news-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 文章閱讀頁：支援原生跟手右滑返回過場 */
+  #article-view {
+    display: none;
+    position: fixed;
+    top: 50px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 130;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card-bg);
+    padding: 14px 16px 100px;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.14);
+    will-change: transform, opacity;
+    touch-action: pan-y;
+  }
+
+  .article-inner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .article-back-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--yahoo-purple);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 6px 12px 6px 0;
+  }
+
+  .article-title {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.38;
+    margin: 0 0 10px 0;
+    color: var(--text-main);
+  }
+
+  .article-info {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .article-banner {
+    width: 100%;
+    height: 175px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .article-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .article-content p {
+    font-size: 17px;
+    line-height: 1.82;
+    color: #262b31;
+    margin: 0 0 18px 0;
+    letter-spacing: 0.3px;
+  }
+
+  .loading-skeleton {
+    color: #8a929a;
+    font-size: 14px;
+    padding: 12px 0;
+  }
+
+  /* 表演模式全螢幕隱形手勢感應層 */
+  #perform-gesture-layer {
+    display: none;
+    position: fixed;
+    inset: 50px 0 0 0;
+    z-index: 90;
+    touch-action: none;
+  }
+
+  /* 字首注音快速選擇選單（點擊右上角暗號按鈕直接展開） */
+  #zhuyin-picker-drawer {
+    display: none;
+    position: fixed;
+    top: 54px;
+    right: 12px;
+    left: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    z-index: 250;
+  }
+
+  .picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .zhuyin-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .zy-key {
+    height: 36px;
+    border: 1px solid #e0e3e8;
+    border-radius: 8px;
+    background: #f8f9fb;
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .zy-key.available {
+    background: #f0ebf9;
+    border-color: #c9b5f2;
+    color: var(--yahoo-purple);
+  }
+
+  .zy-key.dimmed {
+    opacity: 0.26;
+    pointer-events: none;
+  }
+
+  .picker-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f0f2f5;
+  }
+
+  .picker-mini-btn {
+    flex: 1;
+    padding: 7px 8px;
+    border: none;
+    border-radius: 8px;
+    background: #eef0f3;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* 輕量訊息提示條 */
+  #toast-msg {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(29, 34, 40, 0.92);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  #toast-msg.show {
+    opacity: 1;
+  }
+
+  /* 設定與後台面板 */
+  #secret-settings-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(15, 18, 24, 0.72);
+    backdrop-filter: blur(4px);
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .settings-card {
+    max-width: 520px;
+    margin: 12px auto;
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+  }
+
+  .settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .settings-header h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--yahoo-purple);
+  }
+
+  .close-settings-btn {
+    background: #eef0f3;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .setting-group {
+    margin-bottom: 13px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+
+  .setting-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .seg-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .seg-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid #d5d9df;
+    background: #f8f9fa;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--yahoo-purple);
+    color: #fff;
+    border-color: var(--yahoo-purple);
+  }
+
+  .debug-box {
+    background: #f6f7f9;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    color: #333;
+    max-height: 170px;
+    overflow-y: auto;
+    line-height: 1.5;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .custom-news-textarea {
+    width: 100%;
+    height: 82px;
+    border: 1px solid #cfd5dc;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .primary-action-btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: var(--yahoo-purple);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  footer.yahoo-footer {
+    text-align: center;
+    padding: 20px 14px 40px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header class="yahoo-header">
+  <div class="header-top">
+    <div class="brand-area" id="brand-trigger">
+      <span class="yahoo-logo">yahoo!</span>
+      <span class="yahoo-news-label">新聞</span>
+    </div>
+    <div id="magic-cue-btn" class="magic-pill-btn">焦點快訊</div>
+  </div>
+  <nav class="nav-tabs" id="nav-tabs">
+    <div class="nav-tab active" data-cat="all">焦點</div>
+    <div class="nav-tab" data-cat="tech">科技</div>
+    <div class="nav-tab" data-cat="life">生活</div>
+    <div class="nav-tab" data-cat="finance">財經</div>
+    <div class="nav-tab" data-cat="world">國際</div>
+  </nav>
+</header>
+
+<div class="hot-keywords-bar" id="hot-keywords-bar">
+  <span class="hot-label">熱搜</span>
+  <span class="kw-pill" id="pill-0">台積電擴廠</span>
+  <span class="kw-pill" id="pill-1">東北季風</span>
+  <span class="kw-pill" id="pill-2">實價登錄</span>
+  <span class="kw-pill" id="pill-3">台北捷運</span>
+</div>
+
+<main class="container" id="feed-view">
+  <article class="hero-card" id="hero-card"></article>
+  <section class="news-list" id="news-list"></section>
+  <footer class="yahoo-footer">
+    © 2026 Yahoo奇摩新聞 版權所有 · 隱私權政策 · <span id="footer-admin-trigger" style="text-decoration:underline; cursor:pointer;">服務條款</span>
+  </footer>
+</main>
+
+<section id="article-view">
+  <div class="article-inner">
+    <div class="article-back-bar">
+      <div class="back-btn" id="back-to-home">‹ 返回新聞首頁</div>
+      <span style="font-size:12px; color:#8a929a;">即時報導</span>
+    </div>
+    <h1 class="article-title" id="art-title"></h1>
+    <div class="article-info" id="art-info"></div>
+    <div class="article-banner" id="art-banner"></div>
+    <div class="article-content" id="art-content"></div>
+  </div>
+</section>
+
+<!-- 表演模式手勢遮罩：上滑=有、下滑=沒有、左右滑=復原 -->
+<div id="perform-gesture-layer"></div>
+
+<!-- 點擊右上角按鈕展開的「字首聲母 / 候選注音」快速選單 -->
+<div id="zhuyin-picker-drawer">
+  <div class="picker-header">
+    <span id="picker-step-title">點擊第 1 個字的聲母</span>
+    <span id="picker-close-btn" style="padding:2px 6px; cursor:pointer; color:#8a929a;">✕</span>
+  </div>
+  <div class="zhuyin-grid" id="zhuyin-grid"></div>
+  <div class="picker-actions">
+    <button class="picker-mini-btn" id="picker-zero-btn">零聲母</button>
+    <button class="picker-mini-btn" id="picker-undo-btn">復原上一步</button>
+    <button class="picker-mini-btn" id="picker-reset-btn" style="color:#d92d20;">重置</button>
+  </div>
+</div>
+
+<!-- 輕量提示框 -->
+<div id="toast-msg"></div>
+
+<!-- 魔術師秘密設定與測試後台 -->
+<div id="secret-settings-modal">
+  <div class="settings-card">
+    <div class="settings-header">
+      <h2>CORE 中文注音版 · 魔術後台</h2>
+      <button class="close-settings-btn" id="close-settings">完成</button>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">0. 即時新聞來源（Cloudflare Worker API）</span>
+      <div style="font-size:12px; color:#5b636a; margin-bottom:6px;" id="api-status-text">狀態：連線準備中...</div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="worker-url-input" value="https://news-magic.chenwei-c0508.workers.dev/" style="flex:1; padding:7px 8px; border:1px solid #cfd5dc; border-radius:8px; font-size:12px; user-select:text; -webkit-user-select:text;" />
+        <button class="seg-btn active" id="reload-live-news-btn">重新抓取</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">1. 提問範圍模式（建議使用「第1字聲母 ➔ 第2字聲母」）</span>
+      <div class="seg-btns" id="opt-match-mode">
+        <button class="seg-btn active" data-val="sequential">第1字聲母 ➔ 第2字聲母（最快）</button>
+        <button class="seg-btn" data-val="first">僅首字注音</button>
+        <button class="seg-btn" data-val="whole">整詞含該注音</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">2. 停留多久預鎖定畫面文字（右滑返回時也會即時鎖定）</span>
+      <div class="seg-btns" id="opt-stop-time">
+        <button class="seg-btn active" data-val="1200">1.2 秒</button>
+        <button class="seg-btn" data-val="2000">2.0 秒</button>
+        <button class="seg-btn" data-val="3000">3.0 秒</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">3. 返回首頁頂部後幾秒啟動暗號</span>
+      <div class="seg-btns" id="opt-start-after">
+        <button class="seg-btn active" data-val="500">0.5 秒</button>
+        <button class="seg-btn" data-val="1200">1.2 秒</button>
+        <button class="seg-btn" data-val="2000">2.0 秒</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">4. 上滑手勢代表（Swipe Up）</span>
+      <div class="seg-btns" id="opt-swipe-up">
+        <button class="seg-btn active" data-val="yes">上滑 = 有 (Yes)</button>
+        <button class="seg-btn" data-val="no">上滑 = 沒有 (No)</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">5. 自訂新聞文章測試（貼上標題與內文加入首頁）</span>
+      <input type="text" id="custom-title-input" placeholder="輸入新聞標題（例如：輝達宣布在台設立新研發中心）" style="width:100%; padding:8px; border:1px solid #cfd5dc; border-radius:8px; margin-bottom:6px; font-size:13px; user-select:text; -webkit-user-select:text;" />
+      <textarea id="custom-body-textarea" class="custom-news-textarea" placeholder="貼上新聞內文段落，按下方按鈕即可加入首頁頭條測試..."></textarea>
+      <button class="primary-action-btn" id="add-custom-news-btn">加入為頭條新聞並重置狀態</button>
+    </div>
+
+    <div class="setting-group" style="border-bottom:none; margin-bottom:0; padding-bottom:0;">
+      <span class="setting-label">即時偵測狀態與候選詞池（除錯監控）</span>
+      <div class="debug-box" id="debug-info">尚未鎖定畫面文字。請點開任一新聞，停留或直接往右滑返回首頁。</div>
+      <button class="seg-btn" id="reset-trick-btn" style="margin-top:8px; width:100%;">手動重置本輪魔術</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * 0. Cloudflare Worker 即時新聞代理設定
+ */
+let WORKER_API_URL = "https://news-magic.chenwei-c0508.workers.dev/";
+
+const FALLBACK_GRADIENTS = [
+  "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)",
+  "linear-gradient(135deg, #2b5876 0%, #4e4376 100%)",
+  "linear-gradient(135deg, #134e5e 0%, #71b280 100%)",
+  "linear-gradient(135deg, #4b6cb7 0%, #182848 100%)",
+  "linear-gradient(135deg, #614385 0%, #516395 100%)"
+];
+
+/**
+ * 1. 離線備援新聞資料（當無網路或 Worker 暫時無法連線時自動使用）
+ */
+const DEFAULT_NEWS = [
+  {
+    id: "n1",
+    category: "tech",
+    catName: "科技",
+    source: "Yahoo奇摩新聞",
+    time: "18分鐘前",
+    color: FALLBACK_GRADIENTS[0],
+    imageUrl: "",
+    title: "台積電先進封裝產能滿載 供應鏈迎來新一波擴廠潮",
+    paragraphs: [
+      "隨著人工智慧伺服器需求持續攀升，晶圓代工龍頭台積電先進封裝產能呈現供不應求態勢，法人預估今年相關設備訂單將再創新高。",
+      "供應鏈業者指出，高雄與嘉義科學園區的新廠建置進度超前，包含無塵室工程、自動化搬運系統以及精密檢測儀器廠商均已全面啟動交貨。",
+      "分析師認為，半導體產業正從單純製程微縮轉向系統整合，台灣完整聚落優勢將在未來五年持續擴大領先距離。"
+    ]
+  },
+  {
+    id: "n2",
+    category: "life",
+    catName: "生活",
+    source: "東森新聞雲",
+    time: "35分鐘前",
+    color: FALLBACK_GRADIENTS[1],
+    imageUrl: "",
+    title: "冷空氣南下北台灣轉濕涼 氣象署提醒週末高山有望降雪",
+    paragraphs: [
+      "受到東北季風增強影響，北部與東半部地區今天白天起雲量明顯增多，迎風面基隆北海岸與宜蘭地區出現短暫陣雨，體感溫度明顯轉涼。",
+      "中央氣象署預報員表示，這波冷空氣最冷時間點落在週六深夜至週日清晨，中部以北低溫下探十四度，空曠地區甚至可能出現十二度低溫。",
+      "若水氣與低溫條件配合，三千公尺以上高山如合歡山與雪山主峰都有機會迎來入冬瑞雪，民眾上山追雪務必留意路面結冰與保暖。"
+    ]
+  },
+  {
+    id: "n3",
+    category: "finance",
+    catName: "財經",
+    source: "工商時報",
+    time: "1小時前",
+    color: FALLBACK_GRADIENTS[2],
+    imageUrl: "",
+    title: "台北捷運環狀線新進度 沿線商圈與住宅買氣穩步升溫",
+    paragraphs: [
+      "軌道經濟持續發酵，雙北捷運路網逐步串聯後，多個轉乘站點周邊商業機能明顯提升，吸引連鎖咖啡品牌與大型超市進駐。",
+      "房仲業者統計近一年實價登錄資料發現，兼具雙捷運交會與學區優勢的站點，不僅首購族群詢問度高，換屋族也偏好步行十分鐘內的電梯大樓。",
+      "專家建議，購屋民眾除了觀察交通便利性，也應評估周邊公園綠地與生活採買機能，選擇具備長期保值潛力的成熟商圈。"
+    ]
+  },
+  {
+    id: "n4",
+    category: "world",
+    catName: "國際",
+    source: "中央社",
+    time: "2小時前",
+    color: FALLBACK_GRADIENTS[3],
+    imageUrl: "",
+    title: "日本京都推行觀光分流新制 熱門寺廟開放清晨預約參拜",
+    paragraphs: [
+      "為緩解著名景點人潮擁擠問題，日本京都市政府與多座百年古剎合作，推出清晨時段限量預約參拜方案，讓旅客能在寧靜氛圍中欣賞庭園風景。",
+      "當地觀光協會指出，透過智慧交通巴士與行李配送服務，遊客抵達車站後即可雙手空空展開行程，大幅減少大型行李箱占用車廂空間。",
+      "不少體驗過的自由行旅客表示，清晨陽光灑落在楓葉與古建築屋瓦上格外迷人，還能順道品嘗老街剛出爐的抹茶甜點與手沖咖啡。"
+    ]
+  },
+  {
+    id: "n5",
+    category: "life",
+    catName: "生活",
+    source: "聯合新聞網",
+    time: "3小時前",
+    color: FALLBACK_GRADIENTS[4],
+    imageUrl: "",
+    title: "手機電池健康度掉太快？工程師揭三個最傷電池的充電習慣",
+    paragraphs: [
+      "許多民眾習慣睡前將手機插上充電線直到隔天起床，或是邊玩大型遊戲邊充電，長期下來容易讓鋰電池處於高溫與滿電壓力狀態。",
+      "手機維修工程師說明，鋰電池最怕高溫與極端電量，建議平時將電量維持在百分之二十至八十之間，並避免在陽光直射的車內充電。",
+      "此外，開啟系統內建的最佳化電池充電功能，並使用通過安全認證的原廠或品牌充電器，就能有效延長電池使用壽命。"
+    ]
+  }
+];
+
+/**
+ * 2. 新聞詞彙庫（用於優先切出完整專有名詞，其餘即時新聞詞彙會自動以 2~3 字詞補充）
+ */
+const DICT_WORDS = new Set([
+  "人工智慧","實價登錄","東北季風","基隆北海岸","最佳化電池","總統府","行政院","立法院","司法院","監察院",
+  "台積電","先進","封裝","產能","滿載","供應鏈","擴廠","伺服器","需求","晶圓","代工","龍頭",
+  "訂單","新高","業者","高雄","嘉義","科學","園區","進度","超前","無塵室","工程","自動化","搬運","系統",
+  "精密","檢測","儀器","廠商","交貨","分析師","半導體","產業","製程","微縮","整合","台灣","聚落","優勢",
+  "未來","五年","距離","冷空氣","南下","北台灣","濕涼","氣象署","提醒","週末","高山","降雪",
+  "增強","北部","東半部","地區","白天","雲量","增多","迎風面","基隆","北海岸","宜蘭","短暫","陣雨","溫度",
+  "中央","預報員","時間","週六","深夜","週日","清晨","中部","低溫","下探","十四度","空曠","十二度","水氣",
+  "條件","配合","三千","公尺","合歡山","雪山","主峰","機會","瑞雪","民眾","上山","追雪","路面","結冰","保暖",
+  "台北","捷運","環狀線","沿線","商圈","住宅","買氣","升溫","軌道","經濟","發酵","雙北","路網","串聯",
+  "轉乘","站點","周邊","商業","機能","提升","連鎖","咖啡","品牌","大型","超市","進駐","房仲","統計",
+  "資料","發現","交會","學區","首購","族群","詢問度","換屋族","偏好","步行","十分鐘","電梯","大樓",
+  "專家","建議","購屋","觀察","交通","便利性","評估","公園","綠地","生活","採買","潛力","成熟","日本","京都",
+  "推行","觀光","分流","新制","熱門","寺廟","開放","預約","參拜","緩解","著名","景點","人潮","擁擠","問題",
+  "政府","合作","推出","時段","限量","方案","旅客","寧靜","氛圍","欣賞","庭園","風景","協會","智慧","巴士",
+  "行李","配送","服務","遊客","車站","雙手","行程","減少","行李箱","空間","體驗","自由行","陽光","楓葉",
+  "建築","屋瓦","迷人","順道","品嘗","老街","出爐","抹茶","甜點","手沖","手機","電池","健康度","工程師",
+  "習慣","睡前","充電線","隔天","起床","遊戲","長期","容易","鋰電池","高溫","壓力","狀態","維修","說明",
+  "極端","電量","平時","維持","百分之","二十","八十","避免","直射","車內","開啟","內建","功能",
+  "使用","通過","安全","認證","原廠","充電器","有效","延長","壽命","輝達","宣布","研發","中心","計畫",
+  "晶片","人才","本地","硬體","設備","成長","動能","便利","社區","環境","美國","川普","拜登","中國","北京",
+  "桃園","新竹","台中","台南","花蓮","台東","屏東","澎湖","金門","馬祖","警察","消防","醫院","醫師","護理師",
+  "學生","老師","大學","高中","國中","國小","股市","台股","美股","匯率","新台幣","美元","日圓","黃金","油價",
+  "颱風","地震","豪雨","寒流","高鐵","台鐵","航空","機場","桃園機場","演唱會","棒球","籃球","奧運","世足"
+]);
+
+const INITIALS_LIST = [
+  "ㄅ","ㄆ","ㄇ","ㄈ",
+  "ㄉ","ㄊ","ㄋ","ㄌ",
+  "ㄍ","ㄎ","ㄏ",
+  "ㄐ","ㄑ","ㄒ",
+  "ㄓ","ㄔ","ㄕ","ㄖ",
+  "ㄗ","ㄘ","ㄙ"
+];
+
+const FINALS_LIST = [
+  "ㄧ","ㄨ","ㄩ",
+  "ㄚ","ㄛ","ㄜ","ㄝ",
+  "ㄞ","ㄟ","ㄠ","ㄡ",
+  "ㄢ","ㄣ","ㄤ","ㄥ","ㄦ"
+];
+
+// 擴充版新聞高頻繁體漢字注音庫（支援即時 RSS 新聞常見字彙）
+const CHAR_ZHUYIN = {
+  "台":["ㄊ","ㄞ"],"積":["ㄐ","ㄧ"],"電":["ㄉ","ㄧㄢ"],"先":["ㄒ","ㄧㄢ"],"進":["ㄐ","ㄧㄣ"],
+  "封":["ㄈ","ㄥ"],"裝":["ㄓ","ㄨㄤ"],"產":["ㄔ","ㄢ"],"能":["ㄋ","ㄥ"],"滿":["ㄇ","ㄢ"],
+  "載":["ㄗ","ㄞ"],"供":["ㄍ","ㄨㄥ"],"應":["","ㄧㄥ"],"鏈":["ㄌ","ㄧㄢ"],"擴":["ㄎ","ㄨㄛ"],
+  "廠":["ㄔ","ㄤ"],"人":["ㄖ","ㄣ"],"工":["ㄍ","ㄨㄥ"],"智":["ㄓ",""],"慧":["ㄏ","ㄨㄟ"],
+  "伺":["ㄙ",""],"服":["ㄈ","ㄨ"],"器":["ㄑ","ㄧ"],"需":["ㄒ","ㄩ"],"求":["ㄑ","ㄧㄡ"],
+  "晶":["ㄐ","ㄧㄥ"],"圓":["","ㄩㄢ"],"代":["ㄉ","ㄞ"],"龍":["ㄌ","ㄨㄥ"],"頭":["ㄊ","ㄡ"],
+  "訂":["ㄉ","ㄧㄥ"],"單":["ㄉ","ㄢ"],"新":["ㄒ","ㄧㄣ"],"高":["ㄍ","ㄠ"],"業":["","ㄧㄝ"],
+  "者":["ㄓ","ㄜ"],"雄":["ㄒ","ㄩㄥ"],"嘉":["ㄐ","ㄧㄚ"],"義":["","ㄧ"],"科":["ㄎ","ㄜ"],
+  "學":["ㄒ","ㄩㄝ"],"園":["","ㄩㄢ"],"區":["ㄑ","ㄩ"],"度":["ㄉ","ㄨ"],"超":["ㄔ","ㄠ"],
+  "前":["ㄑ","ㄧㄢ"],"無":["","ㄨ"],"塵":["ㄔ","ㄣ"],"室":["ㄕ",""],"程":["ㄔ","ㄥ"],
+  "自":["ㄗ",""],"動":["ㄉ","ㄨㄥ"],"化":["ㄏ","ㄨㄚ"],"搬":["ㄅ","ㄢ"],"運":["","ㄩㄣ"],
+  "系":["ㄒ","ㄧ"],"統":["ㄊ","ㄨㄥ"],"精":["ㄐ","ㄧㄥ"],"密":["ㄇ","ㄧ"],"檢":["ㄐ","ㄧㄢ"],
+  "測":["ㄘ","ㄜ"],"儀":["","ㄧ"],"商":["ㄕ","ㄤ"],"交":["ㄐ","ㄧㄠ"],"貨":["ㄏ","ㄨㄛ"],
+  "分":["ㄈ","ㄣ"],"析":["ㄒ","ㄧ"],"師":["ㄕ",""],"半":["ㄅ","ㄢ"],"導":["ㄉ","ㄠ"],
+  "體":["ㄊ","ㄧ"],"製":["ㄓ",""],"微":["","ㄨㄟ"],"縮":["ㄙ","ㄨㄛ"],"整":["ㄓ","ㄥ"],
+  "合":["ㄏ","ㄜ"],"灣":["","ㄨㄢ"],"聚":["ㄐ","ㄩ"],"落":["ㄌ","ㄨㄛ"],"優":["","ㄧㄡ"],
+  "勢":["ㄕ",""],"未":["","ㄨㄟ"],"來":["ㄌ","ㄞ"],"五":["","ㄨ"],"年":["ㄋ","ㄧㄢ"],
+  "距":["ㄐ","ㄩ"],"離":["ㄌ","ㄧ"],"冷":["ㄌ","ㄥ"],"空":["ㄎ","ㄨㄥ"],"氣":["ㄑ","ㄧ"],
+  "南":["ㄋ","ㄢ"],"下":["ㄒ","ㄧㄚ"],"北":["ㄅ","ㄟ"],"濕":["ㄕ",""],"涼":["ㄌ","ㄧㄤ"],
+  "象":["ㄒ","ㄧㄤ"],"署":["ㄕ","ㄨ"],"提":["ㄊ","ㄧ"],"醒":["ㄒ","ㄧㄥ"],"週":["ㄓ","ㄡ"],
+  "末":["ㄇ","ㄛ"],"山":["ㄕ","ㄢ"],"降":["ㄐ","ㄧㄤ"],"雪":["ㄒ","ㄩㄝ"],"東":["ㄉ","ㄨㄥ"],
+  "季":["ㄐ","ㄧ"],"風":["ㄈ","ㄥ"],"增":["ㄗ","ㄥ"],"強":["ㄑ","ㄧㄤ"],"部":["ㄅ","ㄨ"],
+  "地":["ㄉ","ㄧ"],"白":["ㄅ","ㄞ"],"天":["ㄊ","ㄧㄢ"],"雲":["","ㄩㄣ"],"量":["ㄌ","ㄧㄤ"],
+  "多":["ㄉ","ㄨㄛ"],"迎":["","ㄧㄥ"],"面":["ㄇ","ㄧㄢ"],"基":["ㄐ","ㄧ"],"隆":["ㄌ","ㄨㄥ"],
+  "海":["ㄏ","ㄞ"],"岸":["","ㄢ"],"宜":["","ㄧ"],"蘭":["ㄌ","ㄢ"],"短":["ㄉ","ㄨㄢ"],
+  "暫":["ㄗ","ㄢ"],"陣":["ㄓ","ㄣ"],"雨":["","ㄩ"],"溫":["","ㄨㄣ"],"中":["ㄓ","ㄨㄥ"],
+  "央":["","ㄧㄤ"],"預":["","ㄩ"],"報":["ㄅ","ㄠ"],"員":["","ㄩㄢ"],"時":["ㄕ",""],
+  "間":["ㄐ","ㄧㄢ"],"六":["ㄌ","ㄧㄡ"],"深":["ㄕ","ㄣ"],"夜":["","ㄧㄝ"],"日":["ㄖ",""],
+  "清":["ㄑ","ㄧㄥ"],"晨":["ㄔ","ㄣ"],"低":["ㄉ","ㄧ"],"探":["ㄊ","ㄢ"],"十":["ㄕ",""],
+  "四":["ㄙ",""],"曠":["ㄎ","ㄨㄤ"],"二":["","ㄦ"],"水":["ㄕ","ㄨㄟ"],"條":["ㄊ","ㄧㄠ"],
+  "件":["ㄐ","ㄧㄢ"],"配":["ㄆ","ㄟ"],"三":["ㄙ","ㄢ"],"千":["ㄑ","ㄧㄢ"],"公":["ㄍ","ㄨㄥ"],
+  "尺":["ㄔ",""],"歡":["ㄏ","ㄨㄢ"],"主":["ㄓ","ㄨ"],"峰":["ㄈ","ㄥ"],"機":["ㄐ","ㄧ"],
+  "會":["ㄏ","ㄨㄟ"],"瑞":["ㄖ","ㄨㄟ"],"民":["ㄇ","ㄧㄣ"],"眾":["ㄓ","ㄨㄥ"],"上":["ㄕ","ㄤ"],
+  "追":["ㄓ","ㄨㄟ"],"路":["ㄌ","ㄨ"],"結":["ㄐ","ㄧㄝ"],"冰":["ㄅ","ㄧㄥ"],"保":["ㄅ","ㄠ"],
+  "暖":["ㄋ","ㄨㄢ"],"捷":["ㄐ","ㄧㄝ"],"環":["ㄏ","ㄨㄢ"],"狀":["ㄓ","ㄨㄤ"],"線":["ㄒ","ㄧㄢ"],
+  "沿":["","ㄧㄢ"],"圈":["ㄑ","ㄩㄢ"],"住":["ㄓ","ㄨ"],"宅":["ㄓ","ㄞ"],"買":["ㄇ","ㄞ"],
+  "升":["ㄕ","ㄥ"],"軌":["ㄍ","ㄨㄟ"],"道":["ㄉ","ㄠ"],"經":["ㄐ","ㄧㄥ"],"濟":["ㄐ","ㄧ"],
+  "發":["ㄈ","ㄚ"],"酵":["ㄒ","ㄧㄠ"],"雙":["ㄕ","ㄨㄤ"],"網":["","ㄨㄤ"],"步":["ㄅ","ㄨ"],
+  "串":["ㄔ","ㄨㄢ"],"聯":["ㄌ","ㄧㄢ"],"轉":["ㄓ","ㄨㄢ"],"乘":["ㄔ","ㄥ"],"站":["ㄓ","ㄢ"],
+  "點":["ㄉ","ㄧㄢ"],"周":["ㄓ","ㄡ"],"邊":["ㄅ","ㄧㄢ"],"連":["ㄌ","ㄧㄢ"],
+  "鎖":["ㄙ","ㄨㄛ"],"咖":["ㄎ","ㄚ"],"啡":["ㄈ","ㄟ"],"品":["ㄆ","ㄧㄣ"],"牌":["ㄆ","ㄞ"],
+  "大":["ㄉ","ㄚ"],"型":["ㄒ","ㄧㄥ"],"超":["ㄔ","ㄠ"],"市":["ㄕ",""],"駐":["ㄓ","ㄨ"],
+  "房":["ㄈ","ㄤ"],"仲":["ㄓ","ㄨㄥ"],"統":["ㄊ","ㄨㄥ"],"計":["ㄐ","ㄧ"],"實":["ㄕ",""],
+  "價":["ㄐ","ㄧㄚ"],"登":["ㄉ","ㄥ"],"錄":["ㄌ","ㄨ"],"資":["ㄗ",""],"料":["ㄌ","ㄧㄠ"],
+  "現":["ㄒ","ㄧㄢ"],"首":["ㄕ","ㄡ"],"購":["ㄍ","ㄡ"],"族":["ㄗ","ㄨ"],"群":["ㄑ","ㄩㄣ"],
+  "詢":["ㄒ","ㄩㄣ"],"問":["","ㄨㄣ"],"換":["ㄏ","ㄨㄢ"],"屋":["","ㄨ"],"偏":["ㄆ","ㄧㄢ"],
+  "好":["ㄏ","ㄠ"],"行":["ㄒ","ㄧㄥ"],"鐘":["ㄓ","ㄨㄥ"],"梯":["ㄊ","ㄧ"],"樓":["ㄌ","ㄡ"],
+  "專":["ㄓ","ㄨㄢ"],"家":["ㄐ","ㄧㄚ"],"建":["ㄐ","ㄧㄢ"],"議":["","ㄧ"],"物":["","ㄨ"],
+  "觀":["ㄍ","ㄨㄢ"],"察":["ㄔ","ㄚ"],"便":["ㄅ","ㄧㄢ"],"利":["ㄌ","ㄧ"],"性":["ㄒ","ㄧㄥ"],
+  "評":["ㄆ","ㄧㄥ"],"估":["ㄍ","ㄨ"],"綠":["ㄌ","ㄩ"],"採":["ㄘ","ㄞ"],
+  "潛":["ㄑ","ㄧㄢ"],"力":["ㄌ","ㄧ"],"成":["ㄔ","ㄥ"],"熟":["ㄕ","ㄡ"],"本":["ㄅ","ㄣ"],
+  "京":["ㄐ","ㄧㄥ"],"都":["ㄉ","ㄨ"],"推":["ㄊ","ㄨㄟ"],"光":["ㄍ","ㄨㄤ"],"流":["ㄌ","ㄧㄡ"],
+  "制":["ㄓ",""],"熱":["ㄖ","ㄜ"],"門":["ㄇ","ㄣ"],"寺":["ㄙ",""],"廟":["ㄇ","ㄧㄠ"],
+  "開":["ㄎ","ㄞ"],"放":["ㄈ","ㄤ"],"約":["","ㄩㄝ"],"參":["ㄘ","ㄢ"],"拜":["ㄅ","ㄞ"],
+  "緩":["ㄏ","ㄨㄢ"],"解":["ㄐ","ㄧㄝ"],"著":["ㄓ","ㄨ"],"名":["ㄇ","ㄧㄥ"],"景":["ㄐ","ㄧㄥ"],
+  "潮":["ㄔ","ㄠ"],"擁":["","ㄩㄥ"],"擠":["ㄐ","ㄧ"],"題":["ㄊ","ㄧ"],"政":["ㄓ","ㄥ"],
+  "府":["ㄈ","ㄨ"],"合":["ㄏ","ㄜ"],"作":["ㄗ","ㄨㄛ"],"出":["ㄔ","ㄨ"],"段":["ㄉ","ㄨㄢ"],
+  "限":["ㄒ","ㄧㄢ"],"方":["ㄈ","ㄤ"],"案":["","ㄢ"],"旅":["ㄌ","ㄩ"],"客":["ㄎ","ㄜ"],
+  "寧":["ㄋ","ㄧㄥ"],"靜":["ㄐ","ㄧㄥ"],"氛":["ㄈ","ㄣ"],"圍":["","ㄨㄟ"],"欣":["ㄒ","ㄧㄣ"],
+  "賞":["ㄕ","ㄤ"],"庭":["ㄊ","ㄧㄥ"],"協":["ㄒ","ㄧㄝ"],"巴":["ㄅ","ㄚ"],
+  "士":["ㄕ",""],"李":["ㄌ","ㄧ"],"送":["ㄙ","ㄨㄥ"],"務":["","ㄨ"],
+  "遊":["","ㄧㄡ"],"車":["ㄔ","ㄜ"],"手":["ㄕ","ㄡ"],"減":["ㄐ","ㄧㄢ"],"少":["ㄕ","ㄠ"],
+  "箱":["ㄒ","ㄧㄤ"],"驗":["","ㄧㄢ"],"由":["","ㄧㄡ"],"陽":["","ㄧㄤ"],
+  "楓":["ㄈ","ㄥ"],"葉":["","ㄧㄝ"],"古":["ㄍ","ㄨ"],"築":["ㄓ","ㄨ"],"瓦":["","ㄨㄚ"],
+  "迷":["ㄇ","ㄧ"],"順":["ㄕ","ㄨㄣ"],"嘗":["ㄔ","ㄤ"],"老":["ㄌ","ㄠ"],"街":["ㄐ","ㄧㄝ"],
+  "爐":["ㄌ","ㄨ"],"抹":["ㄇ","ㄛ"],"茶":["ㄔ","ㄚ"],"甜":["ㄊ","ㄧㄢ"],"沖":["ㄔ","ㄨㄥ"],
+  "池":["ㄔ",""],"康":["ㄎ","ㄤ"],"快":["ㄎ","ㄨㄞ"],"揭":["ㄐ","ㄧㄝ"],"個":["ㄍ","ㄜ"],
+  "傷":["ㄕ","ㄤ"],"充":["ㄔ","ㄨㄥ"],"習":["ㄒ","ㄧ"],"慣":["ㄍ","ㄨㄢ"],"睡":["ㄕ","ㄨㄟ"],
+  "插":["ㄔ","ㄚ"],"線":["ㄒ","ㄧㄢ"],"直":["ㄓ",""],"到":["ㄉ","ㄠ"],"隔":["ㄍ","ㄜ"],
+  "起":["ㄑ","ㄧ"],"床":["ㄔ","ㄨㄤ"],"玩":["","ㄨㄢ"],"戲":["ㄒ","ㄧ"],"長":["ㄔ","ㄤ"],
+  "期":["ㄑ","ㄧ"],"容":["ㄖ","ㄨㄥ"],"易":["","ㄧ"],"鋰":["ㄌ","ㄧ"],"處":["ㄔ","ㄨ"],
+  "於":["","ㄩ"],"壓":["","ㄧㄚ"],"態":["ㄊ","ㄞ"],"維":["","ㄨㄟ"],"修":["ㄒ","ㄧㄡ"],
+  "說":["ㄕ","ㄨㄛ"],"明":["ㄇ","ㄧㄥ"],"怕":["ㄆ","ㄚ"],"極":["ㄐ","ㄧ"],"端":["ㄉ","ㄨㄢ"],
+  "平":["ㄆ","ㄧㄥ"],"持":["ㄔ",""],"百":["ㄅ","ㄞ"],"之":["ㄓ",""],"八":["ㄅ","ㄚ"],
+  "避":["ㄅ","ㄧ"],"免":["ㄇ","ㄧㄢ"],"射":["ㄕ","ㄜ"],"內":["ㄋ","ㄟ"],"此":["ㄘ",""],
+  "外":["","ㄨㄞ"],"啟":["ㄑ","ㄧ"],"最":["ㄗ","ㄨㄟ"],"佳":["ㄐ","ㄧㄚ"],"功":["ㄍ","ㄨㄥ"],
+  "用":["","ㄩㄥ"],"通":["ㄊ","ㄨㄥ"],"過":["ㄍ","ㄨㄛ"],"安":["","ㄢ"],"全":["ㄑ","ㄩㄢ"],
+  "認":["ㄖ","ㄣ"],"證":["ㄓ","ㄥ"],"原":["","ㄩㄢ"],"有":["","ㄧㄡ"],"效":["ㄒ","ㄧㄠ"],
+  "延":["","ㄧㄢ"],"壽":["ㄕ","ㄡ"],"命":["ㄇ","ㄧㄥ"],"輝":["ㄏ","ㄨㄟ"],"達":["ㄉ","ㄚ"],
+  "宣":["ㄒ","ㄩㄢ"],"布":["ㄅ","ㄨ"],"研":["","ㄧㄢ"],"發":["ㄈ","ㄚ"],"心":["ㄒ","ㄧㄣ"],
+  "畫":["ㄏ","ㄨㄚ"],"片":["ㄆ","ㄧㄢ"],"才":["ㄘ","ㄞ"],"硬":["","ㄧㄥ"],
+  "備":["ㄅ","ㄟ"],"社":["ㄕ","ㄜ"],"境":["ㄐ","ㄧㄥ"],
+  // 以下為即時新聞常用補充字
+  "美":["ㄇ","ㄟ"],"國":["ㄍ","ㄨㄛ"],"川":["ㄔ","ㄨㄢ"],"普":["ㄆ","ㄨ"],"拜":["ㄅ","ㄞ"],
+  "登":["ㄉ","ㄥ"],"總":["ㄗ","ㄨㄥ"],"統":["ㄊ","ㄨㄥ"],"院":["","ㄩㄢ"],"立":["ㄌ","ㄧ"],
+  "法":["ㄈ","ㄚ"],"行":["ㄒ","ㄧㄥ"],"司":["ㄙ",""],"監":["ㄐ","ㄧㄢ"],"委":["","ㄨㄟ"],
+  "黨":["ㄉ","ㄤ"],"藍":["ㄌ","ㄢ"],"白":["ㄅ","ㄞ"],"桃":["ㄊ","ㄠ"],"竹":["ㄓ","ㄨ"],
+  "苗":["ㄇ","ㄧㄠ"],"彰":["ㄓ","ㄤ"],"投":["ㄊ","ㄡ"],"雲":["","ㄩㄣ"],"屏":["ㄆ","ㄧㄥ"],
+  "花":["ㄏ","ㄨㄚ"],"蓮":["ㄌ","ㄧㄢ"],"澎":["ㄆ","ㄥ"],"湖":["ㄏ","ㄨ"],"金":["ㄐ","ㄧㄣ"],
+  "馬":["ㄇ","ㄚ"],"祖":["ㄗ","ㄨ"],"警":["ㄐ","ㄧㄥ"],"察":["ㄔ","ㄚ"],"消":["ㄒ","ㄧㄠ"],
+  "防":["ㄈ","ㄤ"],"醫":["","ㄧ"],"護":["ㄏ","ㄨ"],"理":["ㄌ","ㄧ"],"生":["ㄕ","ㄥ"],
+  "老":["ㄌ","ㄠ"],"校":["ㄒ","ㄧㄠ"],"股":["ㄍ","ㄨ"],"匯":["ㄏ","ㄨㄟ"],"率":["ㄌ","ㄩ"],
+  "幣":["ㄅ","ㄧ"],"元":["","ㄩㄢ"],"黃":["ㄏ","ㄨㄤ"],"油":["","ㄧㄡ"],"漲":["ㄓ","ㄤ"],
+  "跌":["ㄉ","ㄧㄝ"],"破":["ㄆ","ㄛ"],"創":["ㄔ","ㄨㄤ"],"歷":["ㄌ","ㄧ"],"史":["ㄕ",""],
+  "颱":["ㄊ","ㄞ"],"地":["ㄉ","ㄧ"],"震":["ㄓ","ㄣ"],"豪":["ㄏ","ㄠ"],"寒":["ㄏ","ㄢ"],
+  "鐵":["ㄊ","ㄧㄝ"],"航":["ㄏ","ㄤ"],"場":["ㄔ","ㄤ"],"班":["ㄅ","ㄢ"],"演":["","ㄧㄢ"],
+  "唱":["ㄔ","ㄤ"],"棒":["ㄅ","ㄤ"],"球":["ㄑ","ㄧㄡ"],"籃":["ㄌ","ㄢ"],"奧":["","ㄠ"],
+  "世":["ㄕ",""],"足":["ㄗ","ㄨ"],"賽":["ㄙ","ㄞ"],"冠":["ㄍ","ㄨㄢ"],"軍":["ㄐ","ㄩㄣ"],
+  "勝":["ㄕ","ㄥ"],"敗":["ㄅ","ㄞ"],"戰":["ㄓ","ㄢ"],"爭":["ㄓ","ㄥ"],"和":["ㄏ","ㄜ"],
+  "談":["ㄊ","ㄢ"],"判":["ㄆ","ㄢ"],"關":["ㄍ","ㄨㄢ"],"稅":["ㄕ","ㄨㄟ"],"貿":["ㄇ","ㄠ"],
+  "裁":["ㄘ","ㄞ"],"薪":["ㄒ","ㄧㄣ"],"資":["ㄗ",""],"物":["","ㄨ"],"漲":["ㄓ","ㄤ"],
+  "房":["ㄈ","ㄤ"],"租":["ㄗ","ㄨ"],"貸":["ㄉ","ㄞ"],"款":["ㄎ","ㄨㄢ"],"利":["ㄌ","ㄧ"],
+  "息":["ㄒ","ㄧ"],"銀":["","ㄧㄣ"],"卡":["ㄎ","ㄚ"],"詐":["ㄓ","ㄚ"],"騙":["ㄆ","ㄧㄢ"],
+  "集":["ㄐ","ㄧ"],"團":["ㄊ","ㄨㄢ"],"嫌":["ㄒ","ㄧㄢ"],"犯":["ㄈ","ㄢ"],"逮":["ㄉ","ㄞ"],
+  "捕":["ㄅ","ㄨ"],"調":["ㄉ","ㄧㄠ"],"查":["ㄔ","ㄚ"],"檢":["ㄐ","ㄧㄢ"],"調":["ㄉ","ㄧㄠ"],
+  "起":["ㄑ","ㄧ"],"訴":["ㄙ","ㄨ"],"判":["ㄆ","ㄢ"],"刑":["ㄒ","ㄧㄥ"],"死":["ㄙ",""],
+  "傷":["ㄕ","ㄤ"],"亡":["","ㄨㄤ"],"火":["ㄏ","ㄨㄛ"],"災":["ㄗ","ㄞ"],"車":["ㄔ","ㄜ"],
+  "禍":["ㄏ","ㄨㄛ"],"撞":["ㄓ","ㄨㄤ"],"翻":["ㄈ","ㄢ"],"覆":["ㄈ","ㄨ"],"救":["ㄐ","ㄧㄡ"],
+  "援":["","ㄩㄢ"],"送":["ㄙ","ㄨㄥ"],"治":["ㄓ",""],"療":["ㄌ","ㄧㄠ"],"感":["ㄍ","ㄢ"],
+  "染":["ㄖ","ㄢ"],"疫":["","ㄧ"],"情":["ㄑ","ㄧㄥ"],"病":["ㄅ","ㄧㄥ"],"毒":["ㄉ","ㄨ"],
+  "流":["ㄌ","ㄧㄡ"],"苗":["ㄇ","ㄧㄠ"],"接":["ㄐ","ㄧㄝ"],"種":["ㄓ","ㄨㄥ"],"健":["ㄐ","ㄧㄢ"],
+  "康":["ㄎ","ㄤ"],"食":["ㄕ",""],"品":["ㄆ","ㄧㄣ"],"安":["","ㄢ"],"餐":["ㄘ","ㄢ"],
+  "飲":["","ㄧㄣ"],"店":["ㄉ","ㄧㄢ"],"百貨":["ㄅ","ㄞ"],"購":["ㄍ","ㄡ"],"網":["","ㄨㄤ"],
+  "折":["ㄓ","ㄜ"],"扣":["ㄎ","ㄡ"],"免":["ㄇ","ㄧㄢ"],"費":["ㄈ","ㄟ"],"補":["ㄅ","ㄨ"],
+  "貼":["ㄊ","ㄧㄝ"],"領":["ㄌ","ㄧㄥ"],"取":["ㄑ","ㄩ"],"申":["ㄕ","ㄣ"],"請":["ㄑ","ㄧㄥ"],
+  "今":["ㄐ","ㄧㄣ"],"明":["ㄇ","ㄧㄥ"],"昨":["ㄗ","ㄨㄛ"],"晚":["","ㄨㄢ"],"午":["","ㄨ"],
+  "月":["","ㄩㄝ"],"號":["ㄏ","ㄠ"],"點":["ㄉ","ㄧㄢ"],"分":["ㄈ","ㄣ"],"秒":["ㄇ","ㄧㄠ"],
+  "萬":["","ㄨㄢ"],"億":["","ㄧ"],"兆":["ㄓ","ㄠ"],"名":["ㄇ","ㄧㄥ"],"人":["ㄖ","ㄣ"],
+  "女":["ㄋ","ㄩ"],"男":["ㄋ","ㄢ"],"童":["ㄊ","ㄨㄥ"],"歲":["ㄙ","ㄨㄟ"],"母":["ㄇ","ㄨ"],
+  "父":["ㄈ","ㄨ"],"子":["ㄗ",""],"兒":["","ㄦ"],"妻":["ㄑ","ㄧ"],"夫":["ㄈ","ㄨ"],
+  "友":["","ㄧㄡ"],"網":["","ㄨㄤ"],"曝":["ㄆ","ㄨ"],"光":["ㄍ","ㄨㄤ"],"引":["","ㄧㄣ"],
+  "熱":["ㄖ","ㄜ"],"議":["","ㄧ"],"讚":["ㄗ","ㄢ"],"驚":["ㄐ","ㄧㄥ"],"呆":["ㄉ","ㄞ"],
+  "傻":["ㄕ","ㄚ"],"眼":["","ㄧㄢ"],"崩":["ㄅ","ㄥ"],"潰":["ㄎ","ㄨㄟ"],"怒":["ㄋ","ㄨ"],
+  "轟":["ㄏ","ㄨㄥ"],"痛":["ㄊ","ㄨㄥ"],"批":["ㄆ","ㄧ"],"回":["ㄏ","ㄨㄟ"],"擊":["ㄐ","ㄧ"],
+  "澄":["ㄔ","ㄥ"],"清":["ㄑ","ㄧㄥ"],"道":["ㄉ","ㄠ"],"歉":["ㄑ","ㄧㄢ"],"辭":["ㄘ",""],
+  "職":["ㄓ",""],"任":["ㄖ","ㄣ"],"命":["ㄇ","ㄧㄥ"],"選":["ㄒ","ㄩㄢ"],"舉":["ㄐ","ㄩ"],
+  "票":["ㄆ","ㄧㄠ"],"投":["ㄊ","ㄡ"],"罷":["ㄅ","ㄚ"],"免":["ㄇ","ㄧㄢ"],"遊":["","ㄧㄡ"],
+  "抗":["ㄎ","ㄤ"],"示":["ㄕ",""],"威":["","ㄨㄟ"],"會":["ㄏ","ㄨㄟ"],"談":["ㄊ","ㄢ"]
+};
+
+const STOP_WORDS = new Set([
+  "的","了","在","是","與","和","這","那","一個","以及","可以","因為","所以","如果","雖然","但是",
+  "已經","可能","進行","透過","成為","表示","指出","認為","隨著","目前","今天","今年","未來","甚至",
+  "此外","除了","同時","不僅","而且","許多","不少","相關","持續","明顯","逐步","全面","高度","進一步",
+  "報導","記者","編輯","中心","新聞","即時","綜合","更新","時間","照片","畫面","網友","留言","文章"
+]);
+
+/**
+ * 3. 應用程式狀態
+ */
+let newsData = [...DEFAULT_NEWS];
+let currentCategory = "all";
+let currentArticleId = null;
+
+const settings = {
+  matchMode: "sequential", // "sequential" | "first" | "whole"
+  stopTime: 1200,
+  startAfter: 500,
+  swipeUpMeans: "yes"
+};
+
+const trickState = {
+  phase: "IDLE", // IDLE | LOCKED | ASKING | REVEALED
+  lockedWords: [],
+  candidates: [],
+  askedHistory: [],
+  charStep: 0,
+  currentQuestion: null,
+  stopTimer: null,
+  startTimer: null
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast-msg");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+/**
+ * 3.5 串接 Cloudflare Worker 即時新聞與全文抓取
+ */
+async function fetchLiveNewsFromWorker(showNotify = false) {
+  const statusEl = document.getElementById("api-status-text");
+  if (statusEl) statusEl.textContent = "狀態：正在向 Cloudflare Worker 抓取即時新聞...";
+
+  try {
+    const res = await fetch(WORKER_API_URL, { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (data && data.ok && Array.isArray(data.articles) && data.articles.length > 0) {
+      newsData = data.articles.map((item, idx) => ({
+        id: item.id || `live_${idx}`,
+        category: item.category || "all",
+        catName: item.catName || "焦點",
+        source: item.source || "Yahoo奇摩新聞",
+        time: item.time || "即時",
+        color: FALLBACK_GRADIENTS[idx % FALLBACK_GRADIENTS.length],
+        imageUrl: item.imageUrl || "",
+        link: item.link || "",
+        title: item.title,
+        paragraphs: Array.isArray(item.paragraphs) && item.paragraphs.length > 0
+          ? item.paragraphs
+          : [item.title]
+      }));
+
+      renderFeed();
+      if (statusEl) {
+        statusEl.textContent = `狀態：已連線（載入 ${newsData.length} 篇即時新聞，每小時快取更新）`;
+        statusEl.style.color = "#0f69ff";
+      }
+      if (showNotify) showToast(`已更新 ${newsData.length} 篇即時新聞`);
+    } else {
+      throw new Error("回傳格式無文章資料");
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.textContent = `狀態：使用離線備援新聞（${err.message}）`;
+      statusEl.style.color = "#d92d20";
+    }
+    if (showNotify) showToast("抓取失敗，目前顯示內建新聞");
+  }
+}
+
+async function fetchFullArticleContent(art) {
+  if (!art || !art.link || art._fullLoaded) return;
+  try {
+    const endpoint = `${WORKER_API_URL}${WORKER_API_URL.includes("?") ? "&" : "?"}url=${encodeURIComponent(art.link)}`;
+    const res = await fetch(endpoint);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.paragraphs) && data.paragraphs.length > 0) {
+      art.paragraphs = data.paragraphs;
+      art._fullLoaded = true;
+      // 若使用者仍停留在該篇文章頁面，立即更新段落並重新排程文字擷取
+      if (currentArticleId === art.id) {
+        document.getElementById("art-content").innerHTML = art.paragraphs
+          .map(p => `<p>${p}</p>`)
+          .join("");
+        scheduleViewportCapture();
+      }
+    }
+  } catch (e) {
+    // 若單篇全文抓取失敗，保留原本 RSS 摘要段落即可
+  }
+}
+
+/**
+ * 4. 正向最大匹配斷詞＋即時新聞雙字詞補充 ＋ 逐字聲母提取
+ */
+function extractChineseWordsFromText(text) {
+  const chunks = text.match(/[一-龥]{2,}/g) || [];
+  const foundSet = new Set();
+
+  chunks.forEach(chunk => {
+    let i = 0;
+    while (i < chunk.length) {
+      let matched = null;
+      for (let len = 5; len >= 2; len--) {
+        if (i + len <= chunk.length) {
+          const sub = chunk.slice(i, i + len);
+          if (DICT_WORDS.has(sub)) {
+            matched = sub;
+            break;
+          }
+        }
+      }
+      if (matched) {
+        if (!STOP_WORDS.has(matched)) foundSet.add(matched);
+        i += matched.length;
+      } else {
+        i += 1;
+      }
+    }
+
+    if (chunk.length >= 2 && chunk.length <= 4 && !STOP_WORDS.has(chunk)) {
+      foundSet.add(chunk);
+    }
+
+    // 針對即時新聞裡尚未收錄進 DICT_WORDS 的新專有名詞，以 2 字滑動切詞補充
+    if (chunk.length >= 4) {
+      for (let k = 0; k <= chunk.length - 2; k += 2) {
+        const bi = chunk.slice(k, k + 2);
+        if (!STOP_WORDS.has(bi)) foundSet.add(bi);
+      }
+    }
+  });
+
+  const result = [];
+  foundSet.forEach(word => {
+    const charInitials = [];
+    const charFinals = [];
+    const allInitials = new Set();
+    const allFinals = new Set();
+    let knownChars = 0;
+
+    for (let idx = 0; idx < word.length; idx++) {
+      const ch = word[idx];
+      const zy = CHAR_ZHUYIN[ch];
+      const ini = zy ? zy[0] : "";
+      const finStr = zy ? zy[1] : "";
+      charInitials.push(ini);
+      charFinals.push(finStr);
+
+      if (zy) {
+        knownChars++;
+        if (ini) allInitials.add(ini);
+        if (finStr) {
+          for (const fChar of finStr) allFinals.add(fChar);
+        }
+      }
+    }
+
+    if (knownChars > 0) {
+      result.push({
+        word,
+        length: word.length,
+        charInitials,
+        charFinals,
+        firstInitial: charInitials[0] || "",
+        firstFinals: new Set((charFinals[0] || "").split("")),
+        initials: allInitials,
+        finals: allFinals
+      });
+    }
+  });
+
+  return result;
+}
+
+/**
+ * 5. 核心演算法：最佳二分提問（純注音符號提示）
+ */
+function pickNextBestQuestion(candidates, askedHistory) {
+  if (candidates.length <= 1) return null;
+
+  const askedKeys = new Set(askedHistory.map(h => `${h.type}:${h.pos ?? ""}:${h.value}`));
+  const total = candidates.length;
+  const idealHalf = total / 2;
+
+  if (settings.matchMode === "sequential") {
+    const pos = trickState.charStep;
+    let bestIni = null;
+    let bestDiff = Infinity;
+
+    for (const ini of INITIALS_LIST) {
+      if (askedKeys.has(`posInitial:${pos}:${ini}`)) continue;
+      let yesCount = 0;
+      for (const c of candidates) {
+        if ((c.charInitials[pos] || "") === ini) yesCount++;
+      }
+      if (yesCount > 0 && yesCount < total) {
+        const diff = Math.abs(yesCount - idealHalf);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestIni = ini;
+        }
+      }
+    }
+
+    if (bestIni) {
+      return { type: "posInitial", pos, value: bestIni, label: `${bestIni}` };
+    }
+
+    if (pos === 0) {
+      trickState.charStep = 1;
+      return pickNextBestQuestion(candidates, askedHistory);
+    }
+
+    for (const fin of FINALS_LIST) {
+      if (askedKeys.has(`firstFinal::${fin}`)) continue;
+      let yesCount = 0;
+      for (const c of candidates) {
+        if (c.firstFinals.has(fin)) yesCount++;
+      }
+      if (yesCount > 0 && yesCount < total) {
+        return { type: "firstFinal", value: fin, label: `${fin}` };
+      }
+    }
+  } else if (settings.matchMode === "first") {
+    let bestIni = null;
+    let bestDiff = Infinity;
+    for (const ini of INITIALS_LIST) {
+      if (askedKeys.has(`firstInitial::${ini}`)) continue;
+      let yesCount = 0;
+      for (const c of candidates) {
+        if (c.firstInitial === ini) yesCount++;
+      }
+      if (yesCount > 0 && yesCount < total) {
+        const diff = Math.abs(yesCount - idealHalf);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestIni = ini;
+        }
+      }
+    }
+    if (bestIni) return { type: "firstInitial", value: bestIni, label: `${bestIni}` };
+
+    for (const fin of FINALS_LIST) {
+      if (askedKeys.has(`firstFinal::${fin}`)) continue;
+      let yesCount = 0;
+      for (const c of candidates) {
+        if (c.firstFinals.has(fin)) yesCount++;
+      }
+      if (yesCount > 0 && yesCount < total) {
+        return { type: "firstFinal", value: fin, label: `${fin}` };
+      }
+    }
+  } else {
+    let bestIni = null;
+    let bestDiff = Infinity;
+    for (const ini of INITIALS_LIST) {
+      if (askedKeys.has(`initial::${ini}`)) continue;
+      let yesCount = 0;
+      for (const c of candidates) {
+        if (c.initials.has(ini)) yesCount++;
+      }
+      if (yesCount > 0 && yesCount < total) {
+        const diff = Math.abs(yesCount - idealHalf);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestIni = ini;
+        }
+      }
+    }
+    if (bestIni) return { type: "initial", value: bestIni, label: `${bestIni}` };
+
+    for (const fin of FINALS_LIST) {
+      if (askedKeys.has(`final::${fin}`)) continue;
+      let yesCount = 0;
+      for (const c of candidates) {
+        if (c.finals.has(fin)) yesCount++;
+      }
+      if (yesCount > 0 && yesCount < total) {
+        return { type: "final", value: fin, label: `${fin}` };
+      }
+    }
+  }
+
+  for (const len of [2, 3, 4]) {
+    if (askedKeys.has(`len::${len}`)) continue;
+    let yesCount = 0;
+    for (const c of candidates) {
+      if (c.length === len) yesCount++;
+    }
+    if (yesCount > 0 && yesCount < total) {
+      return { type: "len", value: len, label: `${len}字` };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * 6. 螢幕可視文字偵測（僅在新聞內文頁執行）
+ */
+function captureVisibleWords() {
+  if (!currentArticleId) return;
+  const artView = document.getElementById("article-view");
+  if (!artView || artView.style.display === "none") return;
+
+  const elements = artView.querySelectorAll("h1, p");
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  let visibleText = "";
+
+  elements.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom > 56 && rect.top < vh - 12) {
+      visibleText += " " + el.innerText;
+    }
+  });
+
+  const extracted = extractChineseWordsFromText(visibleText);
+  if (extracted.length >= 1) {
+    trickState.lockedWords = extracted;
+    trickState.candidates = [...extracted];
+    trickState.charStep = 0;
+    trickState.phase = "LOCKED";
+    updateHotPillsHint();
+    updateDebugPanel();
+  }
+}
+
+function scheduleViewportCapture() {
+  if (!currentArticleId) return;
+  if (trickState.phase === "ASKING" || trickState.phase === "REVEALED") return;
+  clearTimeout(trickState.stopTimer);
+  trickState.stopTimer = setTimeout(() => {
+    captureVisibleWords();
+  }, settings.stopTime);
+}
+
+/**
+ * 7. 頂部熱搜膠囊暗號提示
+ */
+function updateHotPillsHint() {
+  const defaultPills = ["台積電擴廠", "東北季風", "實價登錄", "台北捷運"];
+  const list = trickState.candidates;
+
+  for (let i = 0; i < 4; i++) {
+    const pill = document.getElementById(`pill-${i}`);
+    if (!pill) continue;
+    if (list && list.length > 0 && list[i]) {
+      pill.textContent = list[i].word;
+      pill.classList.add("candidate-hint");
+    } else if (list && list.length > 0) {
+      pill.textContent = "—";
+      pill.classList.remove("candidate-hint");
+    } else {
+      pill.textContent = defaultPills[i];
+      pill.classList.remove("candidate-hint");
+    }
+  }
+}
+
+/**
+ * 8. 表演模式與外部「字首聲母直接選單」控制
+ */
+function checkStartAskingMode() {
+  if (currentArticleId !== null) return;
+  if (window.scrollY > 30) return;
+  if (trickState.phase !== "LOCKED" || trickState.candidates.length === 0) return;
+
+  clearTimeout(trickState.startTimer);
+  trickState.startTimer = setTimeout(() => {
+    if (currentArticleId === null && window.scrollY <= 30 && trickState.phase === "LOCKED") {
+      enterAskingPhase();
+    }
+  }, settings.startAfter);
+}
+
+function enterAskingPhase() {
+  trickState.phase = "ASKING";
+  trickState.askedHistory = [];
+  trickState.charStep = 0;
+  document.getElementById("perform-gesture-layer").style.display = "block";
+  advanceQuestion();
+}
+
+function renderZhuyinPicker() {
+  const grid = document.getElementById("zhuyin-grid");
+  const titleEl = document.getElementById("picker-step-title");
+  if (!grid) return;
+
+  const pos = trickState.charStep;
+  titleEl.textContent = `選擇第 ${pos + 1} 個字的聲母（剩 ${trickState.candidates.length} 詞）`;
+
+  const availableSet = new Set();
+  trickState.candidates.forEach(c => {
+    const ini = c.charInitials[pos] || "";
+    if (ini) availableSet.add(ini);
+  });
+
+  grid.innerHTML = INITIALS_LIST.map(ini => {
+    const isAvail = availableSet.has(ini);
+    return `<button class="zy-key ${isAvail ? "available" : "dimmed"}" data-ini="${ini}">${ini}</button>`;
+  }).join("");
+
+  grid.querySelectorAll(".zy-key.available").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectExactInitial(btn.dataset.ini);
+    });
+  });
+}
+
+function selectExactInitial(iniValue) {
+  if (trickState.candidates.length === 0) return;
+  const pos = trickState.charStep;
+  const prev = [...trickState.candidates];
+  const prevStep = trickState.charStep;
+
+  const filtered = prev.filter(item => (item.charInitials[pos] || "") === iniValue);
+  trickState.askedHistory.push({
+    type: "posInitial",
+    pos,
+    value: iniValue || "零聲母",
+    answer: "指定",
+    prevCandidates: prev,
+    prevStep
+  });
+  trickState.candidates = filtered;
+  if (pos === 0) {
+    trickState.charStep = 1;
+  }
+  advanceQuestion();
+  if (trickState.phase === "ASKING") {
+    renderZhuyinPicker();
+  } else {
+    document.getElementById("zhuyin-picker-drawer").style.display = "none";
+  }
+}
+
+function advanceQuestion() {
+  const cueBtn = document.getElementById("magic-cue-btn");
+  updateHotPillsHint();
+  updateDebugPanel();
+  if (document.getElementById("zhuyin-picker-drawer").style.display === "block") {
+    renderZhuyinPicker();
+  }
+
+  if (trickState.candidates.length === 1) {
+    revealAnswer(trickState.candidates[0].word);
+    return;
+  }
+
+  if (trickState.candidates.length === 0) {
+    cueBtn.className = "magic-pill-btn revealed";
+    cueBtn.textContent = "無符合詞";
+    trickState.phase = "REVEALED";
+    return;
+  }
+
+  const nextQ = pickNextBestQuestion(trickState.candidates, trickState.askedHistory);
+  if (!nextQ) {
+    revealAnswer(trickState.candidates[0].word);
+    return;
+  }
+
+  trickState.currentQuestion = nextQ;
+  cueBtn.className = "magic-pill-btn active-cue";
+  cueBtn.innerHTML = `${nextQ.label}<span class="remain-badge">${trickState.candidates.length}</span>`;
+}
+
+function handleAnswer(isYes) {
+  if (trickState.phase !== "ASKING" || !trickState.currentQuestion) return;
+  const q = trickState.currentQuestion;
+  const prev = [...trickState.candidates];
+  const prevStep = trickState.charStep;
+
+  const filtered = prev.filter(item => {
+    let match = false;
+    if (q.type === "posInitial") match = (item.charInitials[q.pos] || "") === q.value;
+    else if (q.type === "firstInitial") match = item.firstInitial === q.value;
+    else if (q.type === "firstFinal") match = item.firstFinals.has(q.value);
+    else if (q.type === "initial") match = item.initials.has(q.value);
+    else if (q.type === "final") match = item.finals.has(q.value);
+    else if (q.type === "len") match = item.length === q.value;
+    return isYes ? match : !match;
+  });
+
+  if (q.type === "posInitial" && isYes && q.pos === 0) {
+    trickState.charStep = 1;
+  }
+
+  trickState.askedHistory.push({
+    ...q,
+    answer: isYes ? "有" : "無",
+    prevCandidates: prev,
+    prevStep
+  });
+  trickState.candidates = filtered;
+  advanceQuestion();
+}
+
+function undoLastAnswer() {
+  if ((trickState.phase !== "ASKING" && trickState.phase !== "REVEALED") || trickState.askedHistory.length === 0) return;
+  const last = trickState.askedHistory.pop();
+  trickState.candidates = last.prevCandidates;
+  trickState.charStep = last.prevStep ?? 0;
+  trickState.phase = "ASKING";
+  advanceQuestion();
+}
+
+function revealAnswer(word) {
+  trickState.phase = "REVEALED";
+  const cueBtn = document.getElementById("magic-cue-btn");
+  cueBtn.className = "magic-pill-btn revealed";
+  cueBtn.textContent = word;
+  updateHotPillsHint();
+  updateDebugPanel();
+}
+
+function resetTrick() {
+  clearTimeout(trickState.stopTimer);
+  clearTimeout(trickState.startTimer);
+  trickState.phase = "IDLE";
+  trickState.lockedWords = [];
+  trickState.candidates = [];
+  trickState.askedHistory = [];
+  trickState.charStep = 0;
+  trickState.currentQuestion = null;
+
+  document.getElementById("perform-gesture-layer").style.display = "none";
+  document.getElementById("zhuyin-picker-drawer").style.display = "none";
+  const cueBtn = document.getElementById("magic-cue-btn");
+  cueBtn.className = "magic-pill-btn";
+  cueBtn.textContent = "焦點快訊";
+  updateHotPillsHint();
+  updateDebugPanel();
+}
+
+/**
+ * 9. 手勢與選單互動綁定
+ */
+(function initGestures() {
+  const layer = document.getElementById("perform-gesture-layer");
+  let startX = 0, startY = 0;
+
+  layer.addEventListener("touchstart", e => {
+    if (e.touches.length === 1) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  layer.addEventListener("touchend", e => {
+    if (e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    if (Math.max(absX, absY) < 28) return;
+
+    if (absY > absX) {
+      const isUp = dy < 0;
+      const isYes = settings.swipeUpMeans === "yes" ? isUp : !isUp;
+      handleAnswer(isYes);
+    } else {
+      undoLastAnswer();
+    }
+  }, { passive: true });
+
+  let mouseDown = false;
+  layer.addEventListener("mousedown", e => {
+    mouseDown = true;
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+  layer.addEventListener("mouseup", e => {
+    if (!mouseDown) return;
+    mouseDown = false;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    if (Math.max(absX, absY) < 28) return;
+    if (absY > absX) {
+      const isUp = dy < 0;
+      const isYes = settings.swipeUpMeans === "yes" ? isUp : !isUp;
+      handleAnswer(isYes);
+    } else {
+      undoLastAnswer();
+    }
+  });
+
+  window.addEventListener("keydown", e => {
+    if (trickState.phase !== "ASKING" && trickState.phase !== "REVEALED") return;
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      handleAnswer(settings.swipeUpMeans === "yes");
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      handleAnswer(settings.swipeUpMeans !== "yes");
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      undoLastAnswer();
+    }
+  });
+
+  // 點擊頂部按鈕：表演中可展開/收合「字首聲母直接選單」，未鎖定時開啟後台，已揭曉時重置
+  document.getElementById("magic-cue-btn").addEventListener("click", () => {
+    const drawer = document.getElementById("zhuyin-picker-drawer");
+    if (trickState.phase === "ASKING" || trickState.phase === "LOCKED") {
+      if (trickState.phase === "LOCKED") {
+        enterAskingPhase();
+      }
+      const isOpen = drawer.style.display === "block";
+      if (isOpen) {
+        drawer.style.display = "none";
+      } else {
+        renderZhuyinPicker();
+        drawer.style.display = "block";
+      }
+    } else if (trickState.phase === "REVEALED") {
+      resetTrick();
+      showToast("已重置本輪魔術");
+    } else {
+      openSettingsModal();
+    }
+  });
+
+  document.getElementById("picker-close-btn").addEventListener("click", () => {
+    document.getElementById("zhuyin-picker-drawer").style.display = "none";
+  });
+
+  document.getElementById("picker-zero-btn").addEventListener("click", () => {
+    selectExactInitial("");
+  });
+
+  document.getElementById("picker-undo-btn").addEventListener("click", () => {
+    undoLastAnswer();
+    if (trickState.phase === "ASKING") renderZhuyinPicker();
+  });
+
+  document.getElementById("picker-reset-btn").addEventListener("click", () => {
+    resetTrick();
+    showToast("已重置本輪魔術");
+  });
+
+  // 閱讀文章時：原生級「跟手右滑返回過場動畫」並在起滑瞬間鎖定停留畫面文字
+  const artView = document.getElementById("article-view");
+  let artStartX = 0, artStartY = 0;
+  let isSwipingBack = false;
+  let swipeDecided = false;
+
+  function onSwipeStart(x, y) {
+    if (!currentArticleId) return;
+    artStartX = x;
+    artStartY = y;
+    isSwipingBack = false;
+    swipeDecided = false;
+    artView.style.transition = "none";
+  }
+
+  function onSwipeMove(x, y) {
+    if (!currentArticleId) return;
+    const dx = x - artStartX;
+    const dy = y - artStartY;
+
+    if (!swipeDecided && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      swipeDecided = true;
+      if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        isSwipingBack = true;
+        captureVisibleWords();
+      }
+    }
+
+    if (isSwipingBack && dx > 0) {
+      const vw = window.innerWidth || 375;
+      const progress = Math.min(dx / vw, 1);
+      artView.style.transform = `translateX(${dx}px)`;
+      artView.style.opacity = `${1 - progress * 0.28}`;
+    }
+  }
+
+  function onSwipeEnd(x) {
+    if (!currentArticleId) return;
+    const dx = x - artStartX;
+    const vw = window.innerWidth || 375;
+
+    if (isSwipingBack) {
+      if (dx > Math.min(90, vw * 0.25)) {
+        artView.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease";
+        artView.style.transform = `translateX(${vw}px)`;
+        artView.style.opacity = "0";
+        setTimeout(() => {
+          backToHome(true);
+        }, 210);
+      } else {
+        artView.style.transition = "transform 0.2s ease, opacity 0.2s ease";
+        artView.style.transform = "translateX(0px)";
+        artView.style.opacity = "1";
+      }
+    }
+    isSwipingBack = false;
+    swipeDecided = false;
+  }
+
+  artView.addEventListener("touchstart", e => {
+    if (e.touches.length === 1) onSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  artView.addEventListener("touchmove", e => {
+    if (e.touches.length === 1) onSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  artView.addEventListener("touchend", e => {
+    if (e.changedTouches.length === 1) onSwipeEnd(e.changedTouches[0].clientX);
+  }, { passive: true });
+
+  let artMouseDown = false;
+  artView.addEventListener("mousedown", e => {
+    artMouseDown = true;
+    onSwipeStart(e.clientX, e.clientY);
+  });
+  window.addEventListener("mousemove", e => {
+    if (artMouseDown && currentArticleId) onSwipeMove(e.clientX, e.clientY);
+  });
+  window.addEventListener("mouseup", e => {
+    if (artMouseDown && currentArticleId) {
+      artMouseDown = false;
+      onSwipeEnd(e.clientX);
+    }
+  });
+})();
+
+/**
+ * 10. 新聞畫面渲染與導覽
+ */
+function renderFeed() {
+  const heroEl = document.getElementById("hero-card");
+  const listEl = document.getElementById("news-list");
+
+  const filtered = currentCategory === "all"
+    ? newsData
+    : newsData.filter(n => n.category === currentCategory);
+
+  const hero = filtered[0] || newsData[0];
+  const rest = filtered.slice(1);
+
+  const heroBgStyle = hero.imageUrl
+    ? `background-image: url('${hero.imageUrl}'); background-color: #1d2228;`
+    : `background: ${hero.color};`;
+
+  heroEl.innerHTML = `
+    <div class="hero-img" style="${heroBgStyle}">
+      <div class="hero-caption">
+        <span class="badge-tag">${hero.catName}焦點</span>
+        <h2 class="hero-title">${hero.title}</h2>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span>${hero.source}</span>
+      <span>${hero.time}</span>
+    </div>
+  `;
+  heroEl.onclick = () => openArticle(hero.id);
+
+  listEl.innerHTML = rest.map(item => `
+    <article class="news-item" data-id="${item.id}">
+      <div class="news-item-body">
+        <h3 class="news-item-title">${item.title}</h3>
+        <div class="news-item-meta">
+          <span>${item.source}</span>
+          <span>·</span>
+          <span>${item.time}</span>
+        </div>
+      </div>
+      <div class="news-thumb" style="background: ${item.color};">
+        ${item.imageUrl
+          ? `<img src="${item.imageUrl}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='${item.catName}';" />`
+          : item.catName}
+      </div>
+    </article>
+  `).join("");
+
+  listEl.querySelectorAll(".news-item").forEach(el => {
+    el.onclick = () => openArticle(el.dataset.id);
+  });
+}
+
+function openArticle(id) {
+  const art = newsData.find(n => n.id === id);
+  if (!art) return;
+  currentArticleId = id;
+
+  const headerEl = document.querySelector("header.yahoo-header");
+  const headerBottom = headerEl ? Math.round(headerEl.getBoundingClientRect().bottom) : 50;
+
+  document.getElementById("hot-keywords-bar").style.display = "none";
+  document.getElementById("feed-view").style.display = "none";
+
+  const artView = document.getElementById("article-view");
+  artView.style.top = `${headerBottom}px`;
+  artView.style.transition = "none";
+  artView.style.transform = "translateX(0px)";
+  artView.style.opacity = "1";
+  artView.style.display = "block";
+  artView.scrollTop = 0;
+
+  document.getElementById("art-title").textContent = art.title;
+  document.getElementById("art-info").innerHTML = `<span>${art.source}</span><span>·</span><span>${art.time}</span>`;
+
+  const banner = document.getElementById("art-banner");
+  if (art.imageUrl) {
+    banner.style.background = art.color;
+    banner.innerHTML = `<img src="${art.imageUrl}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='${art.catName}深度報導';" />`;
+  } else {
+    banner.style.background = art.color;
+    banner.textContent = `${art.catName}深度報導`;
+  }
+
+  document.getElementById("art-content").innerHTML = art.paragraphs
+    .map(p => `<p>${p}</p>`)
+    .join("");
+
+  scheduleViewportCapture();
+
+  // 若為即時抓取的外部新聞，背景向 Worker 補抓完整多段內文
+  if (art.link && !art._fullLoaded) {
+    fetchFullArticleContent(art);
+  }
+}
+
+function backToHome(alreadyCaptured = false) {
+  if (!alreadyCaptured) {
+    captureVisibleWords();
+  }
+
+  currentArticleId = null;
+  const artView = document.getElementById("article-view");
+  artView.style.display = "none";
+  artView.style.transform = "translateX(0px)";
+  artView.style.opacity = "1";
+
+  document.getElementById("hot-keywords-bar").style.display = "flex";
+  document.getElementById("feed-view").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "instant" });
+  checkStartAskingMode();
+}
+
+document.getElementById("back-to-home").addEventListener("click", () => backToHome(false));
+
+document.querySelectorAll(".nav-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentCategory = tab.dataset.cat;
+    if (currentArticleId) {
+      currentArticleId = null;
+      document.getElementById("article-view").style.display = "none";
+      document.getElementById("hot-keywords-bar").style.display = "flex";
+      document.getElementById("feed-view").style.display = "block";
+    }
+    renderFeed();
+  });
+});
+
+document.getElementById("article-view").addEventListener("scroll", () => {
+  if (currentArticleId) {
+    scheduleViewportCapture();
+  }
+}, { passive: true });
+
+window.addEventListener("scroll", () => {
+  if (!currentArticleId && window.scrollY <= 30) {
+    checkStartAskingMode();
+  }
+}, { passive: true });
+
+/**
+ * 11. 秘密後台開啟（連點左上角 Logo 5 下、點擊焦點快訊、或點底部服務條款）
+ */
+(function initSecretAdmin() {
+  const brand = document.getElementById("brand-trigger");
+  let tapCount = 0;
+  let tapResetTimer = null;
+
+  brand.addEventListener("click", () => {
+    tapCount++;
+    clearTimeout(tapResetTimer);
+    tapResetTimer = setTimeout(() => { tapCount = 0; }, 1500);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      openSettingsModal();
+    }
+  });
+
+  const footerTrigger = document.getElementById("footer-admin-trigger");
+  if (footerTrigger) {
+    footerTrigger.addEventListener("click", () => openSettingsModal());
+  }
+
+  document.getElementById("close-settings").addEventListener("click", () => {
+    document.getElementById("secret-settings-modal").style.display = "none";
+  });
+
+  document.getElementById("reload-live-news-btn").addEventListener("click", () => {
+    const inputUrl = document.getElementById("worker-url-input").value.trim();
+    if (inputUrl) {
+      WORKER_API_URL = inputUrl;
+    }
+    resetTrick();
+    fetchLiveNewsFromWorker(true);
+  });
+
+  function bindSegOption(containerId, key, isNum) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        box.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        settings[key] = isNum ? Number(btn.dataset.val) : btn.dataset.val;
+      });
+    });
+  }
+
+  bindSegOption("opt-match-mode", "matchMode", false);
+  bindSegOption("opt-stop-time", "stopTime", true);
+  bindSegOption("opt-start-after", "startAfter", true);
+  bindSegOption("opt-swipe-up", "swipeUpMeans", false);
+
+  document.getElementById("add-custom-news-btn").addEventListener("click", () => {
+    const title = document.getElementById("custom-title-input").value.trim();
+    const rawBody = document.getElementById("custom-body-textarea").value.trim();
+    if (!title || !rawBody) {
+      showToast("請輸入新聞標題與內文！");
+      return;
+    }
+    const paragraphs = rawBody.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    newsData.unshift({
+      id: "custom_" + Date.now(),
+      category: "tech",
+      catName: "即時",
+      source: "Yahoo奇摩新聞",
+      time: "剛剛",
+      color: FALLBACK_GRADIENTS[0],
+      imageUrl: "",
+      title,
+      paragraphs
+    });
+    currentCategory = "all";
+    document.querySelectorAll(".nav-tab").forEach((t, idx) => t.classList.toggle("active", idx === 0));
+    resetTrick();
+    renderFeed();
+    document.getElementById("secret-settings-modal").style.display = "none";
+    showToast("已加入頭條新聞！");
+  });
+
+  document.getElementById("reset-trick-btn").addEventListener("click", () => {
+    resetTrick();
+    showToast("已重置本輪魔術");
+  });
+})();
+
+function openSettingsModal() {
+  updateDebugPanel();
+  document.getElementById("secret-settings-modal").style.display = "block";
+}
+
+function updateDebugPanel() {
+  const el = document.getElementById("debug-info");
+  if (!el) return;
+  const wordsPreview = trickState.candidates
+    .map(c => `${c.word}(${c.charInitials.map(x => x || "零").join("-")})`)
+    .join("、");
+  const hist = trickState.askedHistory.map(h => `${h.value}:${h.answer}`).join(" → ");
+  el.innerHTML = `
+    <strong>目前階段：</strong>${trickState.phase}（第 ${trickState.charStep + 1} 字階段）<br/>
+    <strong>剩餘候選詞 (${trickState.candidates.length})：</strong>${wordsPreview || "無"}<br/>
+    <strong>操作紀錄：</strong>${hist || "尚無"}
+  `;
+}
+
+// 初始化畫面並自動向 Cloudflare Worker 抓取最新即時新聞
+renderFeed();
+fetchLiveNewsFromWorker(false);
+</script>
+</body>
+</html>
