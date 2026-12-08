@@ -1489,15 +1489,20 @@ function updateHotPillsHint() {
 }
 
 /**
- * 9. 表演模式與快速選單控制
+ * 9. 表演模式與快速選單控制（需返回首頁並滑回頂部停留後才啟動暗號）
  */
 function checkStartAskingMode() {
   if (currentArticleId !== null) return;
   if (trickState.phase !== "LOCKED" || trickState.candidates.length === 0) return;
 
+  const isAtTop = (window.scrollY || window.pageYOffset || 0) <= 30;
   clearTimeout(trickState.startTimer);
+
+  if (!isAtTop) return;
+
   trickState.startTimer = setTimeout(() => {
-    if (currentArticleId === null && trickState.phase === "LOCKED") {
+    const stillAtTop = (window.scrollY || window.pageYOffset || 0) <= 30;
+    if (currentArticleId === null && trickState.phase === "LOCKED" && stillAtTop) {
       enterAskingPhase();
     }
   }, settings.startAfter);
