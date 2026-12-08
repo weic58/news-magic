@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-<link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Yahoo新聞" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Yahoo奇摩新聞 - 即時新聞、焦點頭條</title>
-<!-- 載入完整繁體中文字典注音庫（涵蓋超過 20,000 個繁簡漢字，包含罕見人名用字） -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Yahoo新聞" />
+<link rel="apple-touch-icon" href="icon.png" />
+<link rel="icon" type="image/png" href="icon.png" />
+<title>Yahoo新聞</title>
+<!-- 載入完整繁體中文拼音/注音字典庫（涵蓋 20,000+ 漢字，冷門人名免手動維護） -->
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
 <style>
   :root {
     --yahoo-purple: #6001d2;
     --yahoo-purple-dark: #4a00a3;
-    --yahoo-blue: #0f69ff;
     --bg-gray: #f2f4f7;
     --card-bg: #ffffff;
     --text-main: #1d2228;
@@ -25,6 +26,8 @@
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   html, body {
@@ -32,14 +35,11 @@
     padding: 0;
     background-color: var(--bg-gray);
     color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-    line-height: 1.55;
-    overflow-x: hidden;
-    user-select: none;
-    -webkit-user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", sans-serif;
+    overscroll-behavior-y: contain;
   }
 
-  /* 頂部 Yahoo 奇摩新聞導覽列 */
+  /* 頂部 Yahoo 奇摩新聞導覽列（還原手機版真實排版） */
   header.yahoo-header {
     position: sticky;
     top: 0;
@@ -53,62 +53,77 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 14px;
-    height: 50px;
+    padding: 8px 14px;
+    height: 48px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hamburger-btn {
+    font-size: 20px;
+    color: var(--text-main);
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 2px;
   }
 
   .brand-area {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: baseline;
+    gap: 3px;
     cursor: pointer;
-    padding: 4px 6px 4px 0;
+    padding: 2px 6px 2px 0;
   }
 
   .yahoo-logo {
     font-weight: 900;
-    font-size: 21px;
-    letter-spacing: -0.5px;
+    font-size: 23px;
+    letter-spacing: -0.6px;
     color: var(--yahoo-purple);
     font-style: italic;
   }
 
   .yahoo-news-label {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--text-main);
-    padding-left: 6px;
-    border-left: 1.5px solid #d0d5dd;
   }
 
-  /* 魔術暗號偽裝區 */
+  /* 魔術暗號偽裝區（平日為極簡搜尋圖示，啟動後化身為低調暗號膠囊） */
   .magic-pill-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 86px;
+    min-width: 34px;
     height: 32px;
-    padding: 0 12px;
+    padding: 0 8px;
     border-radius: 16px;
-    background: var(--yahoo-purple);
-    color: #fff;
-    font-size: 13px;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 16px;
     font-weight: 700;
-    letter-spacing: 0.5px;
-    transition: background 0.2s, transform 0.15s;
+    transition: all 0.2s;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(96, 1, 210, 0.2);
   }
 
   .magic-pill-btn.active-cue {
     background: #1d2228;
+    color: #fff;
+    padding: 0 12px;
     font-size: 16px;
     letter-spacing: 1px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   }
 
   .magic-pill-btn.revealed {
-    background: #0f69ff;
-    font-size: 15px;
+    background: var(--yahoo-purple);
+    color: #fff;
+    padding: 0 12px;
+    font-size: 14px;
   }
 
   .remain-badge {
@@ -118,23 +133,22 @@
     font-weight: 500;
   }
 
-  /* 分類導覽列 */
+  /* 主分類導覽列 */
   .nav-tabs {
     display: flex;
     overflow-x: auto;
-    padding: 0 10px;
-    gap: 4px;
+    padding: 0 12px;
+    gap: 6px;
     scrollbar-width: none;
-    border-top: 1px solid #f2f4f7;
   }
   .nav-tabs::-webkit-scrollbar { display: none; }
 
   .nav-tab {
     flex: 0 0 auto;
-    padding: 8px 11px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-sub);
+    padding: 6px 10px 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
     position: relative;
     cursor: pointer;
   }
@@ -146,71 +160,64 @@
     content: "";
     position: absolute;
     bottom: 0;
-    left: 11px;
-    right: 11px;
+    left: 10px;
+    right: 10px;
     height: 3px;
     background: var(--yahoo-purple);
     border-radius: 2px;
   }
 
-  /* 暗號提示膠囊列 */
+  /* 次分類功能列（兼候選詞暗號膠囊列） */
   .hot-keywords-bar {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 14px;
     padding: 8px 14px;
-    background: #faf9fc;
+    background: #ffffff;
     border-bottom: 1px solid var(--border-color);
     overflow-x: auto;
     scrollbar-width: none;
   }
   .hot-keywords-bar::-webkit-scrollbar { display: none; }
 
-  .hot-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--yahoo-purple);
-    flex-shrink: 0;
-  }
-
   .kw-pill {
     flex-shrink: 0;
-    font-size: 12px;
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: #eef0f3;
-    color: #464e56;
+    font-size: 13px;
+    font-weight: 500;
+    color: #3a4046;
     transition: all 0.25s;
   }
 
   .kw-pill.candidate-hint {
-    background: #e5e0f2;
-    color: #3a1c71;
-    font-weight: 600;
+    color: var(--yahoo-purple);
+    font-weight: 700;
   }
 
   /* 主容器 */
   .container {
     max-width: 640px;
     margin: 0 auto;
+    background: #ffffff;
     padding-bottom: 80px;
   }
 
-  /* 頭條卡片 */
+  /* 圓角頭條卡片 */
   .hero-card {
     background: var(--card-bg);
-    margin-bottom: 8px;
+    padding: 12px 14px 8px;
     cursor: pointer;
   }
 
   .hero-img {
     width: 100%;
-    height: 205px;
+    height: 215px;
+    border-radius: 12px;
     position: relative;
     overflow: hidden;
     display: flex;
-    align-items: flex-end;
-    padding: 16px;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 14px;
     color: #fff;
     background-size: cover;
     background-position: center;
@@ -220,7 +227,24 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.22) 60%, rgba(0,0,0,0.05) 100%);
+    background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.28) 55%, rgba(0,0,0,0.08) 100%);
+  }
+
+  .hero-top-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .hero-counter-pill {
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 12px;
+    backdrop-filter: blur(4px);
   }
 
   .hero-caption {
@@ -228,31 +252,66 @@
     z-index: 2;
   }
 
-  .badge-tag {
-    display: inline-block;
+  .hero-title {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 0 0 6px 0;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  }
+
+  .hero-comment-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.88);
+  }
+
+  /* APP 推廣橫幅條 */
+  .app-promo-bar {
+    margin: 4px 14px 6px;
+    padding: 9px 12px;
+    background: #f5f6f8;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .app-promo-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .app-promo-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #6001d2 0%, #9b51e0 100%);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .app-promo-open-btn {
     background: var(--yahoo-purple);
     color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 4px;
-    margin-bottom: 6px;
-  }
-
-  .hero-title {
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.35;
-    margin: 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.45);
-  }
-
-  .hero-meta {
-    padding: 10px 14px;
     font-size: 12px;
-    color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
+    font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 14px;
+    flex-shrink: 0;
   }
 
   /* 一般新聞列表 */
@@ -263,8 +322,8 @@
   .news-item {
     display: flex;
     gap: 12px;
-    padding: 14px;
-    border-bottom: 1px solid var(--border-color);
+    padding: 13px 14px;
+    border-bottom: 1px solid #eef0f3;
     cursor: pointer;
     transition: background 0.15s;
   }
@@ -272,19 +331,43 @@
     background: #f7f8fa;
   }
 
+  .news-thumb {
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.95);
+    background-size: cover;
+    background-position: center;
+  }
+
+  .news-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
   .news-item-body {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-width: 0;
   }
 
   .news-item-title {
     font-size: 16px;
-    font-weight: 600;
-    line-height: 1.4;
+    font-weight: 700;
+    line-height: 1.42;
     color: var(--text-main);
-    margin: 0 0 8px 0;
+    margin: 0 0 6px 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -295,32 +378,16 @@
     font-size: 12px;
     color: var(--text-muted);
     display: flex;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    gap: 3px;
   }
 
-  .news-thumb {
-    width: 104px;
-    height: 76px;
-    border-radius: 6px;
-    flex-shrink: 0;
-    position: relative;
-    overflow: hidden;
-    display: flex;
+  .news-comment-count {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    color: rgba(255,255,255,0.92);
+    gap: 4px;
     font-size: 12px;
-    font-weight: 700;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .news-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+    color: var(--text-muted);
   }
 
   /* 文章閱讀頁 */
@@ -725,11 +792,19 @@
 
 <header class="yahoo-header">
   <div class="header-top">
-    <div class="brand-area" id="brand-trigger">
-      <span class="yahoo-logo">yahoo!</span>
-      <span class="yahoo-news-label">新聞</span>
+    <div class="header-left">
+      <div class="hamburger-btn" id="hamburger-trigger">☰</div>
+      <div class="brand-area" id="brand-trigger">
+        <span class="yahoo-logo">yahoo!</span>
+        <span class="yahoo-news-label">新聞</span>
+      </div>
     </div>
-    <div id="magic-cue-btn" class="magic-pill-btn">焦點快訊</div>
+    <div id="magic-cue-btn" class="magic-pill-btn" aria-label="搜尋">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+      </svg>
+    </div>
   </div>
   <nav class="nav-tabs" id="nav-tabs">
     <div class="nav-tab active" data-cat="all">焦點</div>
@@ -741,15 +816,22 @@
 </header>
 
 <div class="hot-keywords-bar" id="hot-keywords-bar">
-  <span class="hot-label">熱搜</span>
-  <span class="kw-pill" id="pill-0">台積電擴廠</span>
-  <span class="kw-pill" id="pill-1">東北季風</span>
-  <span class="kw-pill" id="pill-2">實價登錄</span>
-  <span class="kw-pill" id="pill-3">台北捷運</span>
+  <span class="kw-pill" id="pill-0">聽新聞</span>
+  <span class="kw-pill" id="pill-1">AI 事件整理</span>
+  <span class="kw-pill" id="pill-2">Yahoo畫重點</span>
+  <span class="kw-pill" id="pill-3">熱門新聞</span>
+  <span class="kw-pill" id="pill-4">天氣</span>
 </div>
 
 <main class="container" id="feed-view">
   <article class="hero-card" id="hero-card"></article>
+  <div class="app-promo-bar">
+    <div class="app-promo-left">
+      <div class="app-promo-icon">yahoo!</div>
+      <span>用APP版，接收熱門話題重大事件</span>
+    </div>
+    <div class="app-promo-open-btn">開啟</div>
+  </div>
   <section class="news-list" id="news-list"></section>
   <footer class="yahoo-footer">
     © 2026 Yahoo奇摩新聞 版權所有 · 隱私權政策 · <span id="footer-admin-trigger" style="text-decoration:underline; cursor:pointer;">服務條款</span>
@@ -798,7 +880,7 @@
 <div id="secret-settings-modal">
   <div class="settings-card">
     <div class="settings-header">
-      <h2>CORE 中文注音版 · 魔術後台</h2>
+      <h2>新聞魔術設定</h2>
       <button class="close-settings-btn" id="close-settings">完成</button>
     </div>
 
@@ -957,17 +1039,15 @@ const DEFAULT_NEWS = [
 ];
 
 /**
- * 2. 完整漢語拼音轉注音引擎（搭配 pinyin-pro 涵蓋超過 20,000 繁體中文字，無需手動維護單字表！）
+ * 2. 完整漢語拼音轉注音引擎（搭配 pinyin-pro 涵蓋超過 20,000 繁體中文字）
  */
 const PINYIN_TO_ZHUYIN_MAP = {
-  // 聲母
   "b": "ㄅ", "p": "ㄆ", "m": "ㄇ", "f": "ㄈ",
   "d": "ㄉ", "t": "ㄊ", "n": "ㄋ", "l": "ㄌ",
   "g": "ㄍ", "k": "ㄎ", "h": "ㄏ",
   "j": "ㄐ", "q": "ㄑ", "x": "ㄒ",
   "zh": "ㄓ", "ch": "ㄔ", "sh": "ㄕ", "r": "ㄖ",
   "z": "ㄗ", "c": "ㄘ", "s": "ㄙ",
-  // 零聲母整體認讀（直接對應第一個注音符號）
   "yi": "ㄧ", "yin": "ㄧ", "ying": "ㄧ", "ya": "ㄧ", "yan": "ㄧ", "yang": "ㄧ", "yao": "ㄧ", "ye": "ㄧ", "you": "ㄧ", "yong": "ㄩ",
   "wu": "ㄨ", "wa": "ㄨ", "wai": "ㄨ", "wan": "ㄨ", "wang": "ㄨ", "wei": "ㄨ", "wen": "ㄨ", "weng": "ㄨ", "wo": "ㄨ",
   "yu": "ㄩ", "yuan": "ㄩ", "yue": "ㄩ", "yun": "ㄩ",
@@ -976,17 +1056,15 @@ const PINYIN_TO_ZHUYIN_MAP = {
   "o": "ㄛ", "ou": "ㄡ"
 };
 
-// 常見台灣/華人姓氏表（用於自動辨識「姓氏 + 2字名字」的 3 字中文人名，如 吳旻潔、馮萱榕、簡舒培、何欣純）
 const COMMON_SURNAMES = new Set([
   "陳","林","黃","張","李","王","吳","劉","蔡","楊","許","鄭","謝","郭","洪","曾","邱","廖","賴","周",
   "徐","蘇","葉","莊","呂","江","何","蕭","羅","高","潘","簡","朱","鍾","彭","游","詹","胡","施","沈",
   "余","趙","盧","梁","顏","柯","孫","魏","翁","戴","范","宋","方","鄧","杜","傅","侯","曹","薛","丁",
   "卓","馬","阮","董","唐","溫","藍","蔣","石","古","紀","姚","連","馮","歐","程","湯","田","康","姜",
   "白","汪","鄒","尤","巫","鐘","黎","涂","龔","嚴","韓","袁","金","童","陸","夏","柳","凃","邵","孟",
-  "錢","秦","顧","毛","郝","譚","萬","武","戚","賀","龍","史","段","雷","尹","薛","閻","熊","孟","邱"
+  "錢","秦","顧","毛","郝","譚","萬","武","戚","賀","龍","史","段","雷","尹","薛","閻","熊"
 ]);
 
-// 完整 37 個注音符號清單（無零聲母）
 const ALL_FIRST_ZHUYIN_LIST = [
   "ㄅ","ㄆ","ㄇ","ㄈ",
   "ㄉ","ㄊ","ㄋ","ㄌ",
@@ -1000,7 +1078,6 @@ const ALL_FIRST_ZHUYIN_LIST = [
   "ㄢ","ㄣ","ㄤ","ㄥ","ㄦ"
 ];
 
-// 離線備援字典（萬一無網路載入 CDN 時仍可正常運作）
 const FALLBACK_CHAR_FIRST_ZY = {
   "何":"ㄏ","欣":"ㄒ","純":"ㄔ","簡":"ㄐ","舒":"ㄕ","培":"ㄆ","鬼":"ㄍ","故":"ㄍ","事":"ㄕ",
   "吳":"ㄨ","旻":"ㄇ","潔":"ㄐ","馮":"ㄈ","萱":"ㄒ","榕":"ㄖ","誠":"ㄔ","品":"ㄆ","書":"ㄕ","店":"ㄉ",
@@ -1013,14 +1090,12 @@ const FALLBACK_CHAR_FIRST_ZY = {
   "手":"ㄕ","機":"ㄐ","電":"ㄉ","池":"ㄔ","健":"ㄐ","康":"ㄎ","充":"ㄔ","習":"ㄒ","慣":"ㄍ","輝":"ㄏ","達":"ㄉ"
 };
 
-// 高頻常見詞庫（輔助精準合併）
 const DICT_WORDS = new Set([
   "人工智慧","實價登錄","東北季風","基隆北海岸","最佳化電池","總統府","行政院","立法院","司法院","監察院",
   "鬼故事","台積電","先進封裝","供應鏈","無塵室","半導體","氣象署","合歡山","環狀線","誠品書店",
   "出版品","閱讀報告","福岡","難波","商圈","九州","大阪","營收","目標","董事長","董座","執行長"
 ]);
 
-// 常見無意義虛詞/功能詞黑名單
 const STOP_WORDS = new Set([
   "的","了","在","是","與","和","這","那","一個","以及","可以","因為","所以","如果","雖然","但是",
   "已經","可能","進行","透過","成為","表示","指出","認為","目前","今天","今日","今年","明年","去年",
@@ -1028,18 +1103,52 @@ const STOP_WORDS = new Set([
   "偏好","其中","超過","首度","突破","公布","宣布","加入","查看","更多","精彩","設為","首選"
 ]);
 
+const charZhuyinCache = new Map();
+
+function getCharFirstZhuyin(ch) {
+  if (!ch) return "";
+  if (charZhuyinCache.has(ch)) return charZhuyinCache.get(ch);
+
+  let result = "";
+  if (window.pinyinPro && typeof window.pinyinPro.pinyin === "function") {
+    try {
+      const py = window.pinyinPro.pinyin(ch, { toneType: "none", type: "array" })[0] || "";
+      const cleanPy = py.toLowerCase().trim();
+      if (cleanPy) {
+        if (PINYIN_TO_ZHUYIN_MAP[cleanPy]) {
+          result = PINYIN_TO_ZHUYIN_MAP[cleanPy];
+        } else if (cleanPy.length >= 2 && PINYIN_TO_ZHUYIN_MAP[cleanPy.slice(0, 2)]) {
+          result = PINYIN_TO_ZHUYIN_MAP[cleanPy.slice(0, 2)];
+        } else if (PINYIN_TO_ZHUYIN_MAP[cleanPy[0]]) {
+          result = PINYIN_TO_ZHUYIN_MAP[cleanPy[0]];
+        }
+      }
+    } catch (e) {
+      // 轉入離線備援字典
+    }
+  }
+
+  if (!result && FALLBACK_CHAR_FIRST_ZY[ch]) {
+    result = FALLBACK_CHAR_FIRST_ZY[ch];
+  }
+
+  charZhuyinCache.set(ch, result);
+  return result;
+}
+
 /**
  * 3. 應用程式狀態
  */
 let newsData = [...DEFAULT_NEWS];
 let currentCategory = "all";
 let currentArticleId = null;
+let savedFeedScrollY = 0;
 
 const settings = {
   stopTime: 1200,
   startAfter: 500,
   swipeUpMeans: "yes",
-  matchMode: "sequential" // sequential (首字第一注音 -> 直接選首字) | first | whole
+  matchMode: "sequential"
 };
 
 const trickState = {
@@ -1053,300 +1162,135 @@ const trickState = {
   startTimer: null
 };
 
-const charSymbolCache = new Map();
-
-function showToast(msg) {
-  const el = document.getElementById("toast-msg");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove("show"), 2000);
-}
-
 /**
- * 4. 取得任意繁體中文字的「第一個注音符號」（支援 20,000+ 漢字，含任何冷門人名用字）
+ * 4. 清理新聞正文雜訊（過濾 Yahoo 開頭重複標題與 Google 偏好來源雜訊）
  */
-function getCharFirstZhuyinSymbol(ch) {
-  if (!ch) return "";
-  if (charSymbolCache.has(ch)) return charSymbolCache.get(ch);
+function sanitizeArticleParagraphs(paragraphs, articleTitle = "") {
+  if (!Array.isArray(paragraphs)) return [];
+  const normTitle = (articleTitle || "").replace(/\s+/g, "");
 
-  let result = "";
-  if (window.pinyinPro && typeof window.pinyinPro.pinyin === "function") {
-    try {
-      const py = window.pinyinPro.pinyin(ch, { toneType: "none", type: "array" })[0] || "";
-      const cleanPy = py.toLowerCase().replace(/[^a-züv]/g, "").replace(/v/g, "ü");
-      if (cleanPy) {
-        if (PINYIN_TO_ZHUYIN_MAP[cleanPy]) {
-          result = PINYIN_TO_ZHUYIN_MAP[cleanPy];
-        } else if (cleanPy.startsWith("zh") || cleanPy.startsWith("ch") || cleanPy.startsWith("sh")) {
-          result = PINYIN_TO_ZHUYIN_MAP[cleanPy.slice(0, 2)] || "";
-        } else {
-          result = PINYIN_TO_ZHUYIN_MAP[cleanPy[0]] || "";
-        }
+  return paragraphs
+    .map(p => String(p || "").replace(/\s+/g, " ").trim())
+    .filter(p => {
+      if (p.length < 10) return false;
+      if (/加入為\s*Google\s*偏好來源/i.test(p)) return false;
+      if (/將\s*Yahoo\s*設為首選來源/i.test(p)) return false;
+      if (/更新時間\s*\d{4}年/.test(p)) return false;
+      const normP = p.replace(/\s+/g, "");
+      if (normTitle && normP.startsWith(normTitle) && normP.length < normTitle.length + 45) {
+        return false;
       }
-    } catch (e) {
-      // ignore
-    }
-  }
-
-  if (!result && FALLBACK_CHAR_FIRST_ZY[ch]) {
-    result = FALLBACK_CHAR_FIRST_ZY[ch];
-  }
-
-  charSymbolCache.set(ch, result);
-  return result;
+      return true;
+    });
 }
 
 /**
- * 5. 智慧中文斷詞引擎（瀏覽器原生繁體中文分詞 Intl.Segmenter ＋ 自動辨識 3 字中文人名）
+ * 5. 智慧中文斷詞與人名識別引擎
  */
-const zhSegmenter = (typeof Intl !== "undefined" && Intl.Segmenter)
-  ? new Intl.Segmenter("zh-Hant", { granularity: "word" })
-  : null;
-
-function extractChineseWordsFromText(text) {
-  // 先過濾掉 Yahoo 新聞常見的署名/時間/Google偏好雜訊句子
-  const cleanedText = text
-    .replace(/將\s*Yahoo\s*設為首選來源[^。！\n]*/gi, " ")
+function segmentChineseWords(text) {
+  const cleanText = String(text || "")
     .replace(/加入為\s*Google\s*偏好來源/gi, " ")
-    .replace(/更新時間\s*\d{4}年\d{1,2}月\d{1,2}日[^。\n]*/g, " ");
+    .replace(/將\s*Yahoo\s*設為首選來源[^\n。]*/gi, " ");
 
-  const chunks = cleanedText.match(/[\u4e00-\u9fa5]{2,}/g) || [];
-  const foundSet = new Set();
+  const blocks = cleanText.match(/[\u4e00-\u9fa5]{2,}/g) || [];
+  const wordSet = new Set();
+  const segmenter = (typeof Intl !== "undefined" && Intl.Segmenter)
+    ? new Intl.Segmenter("zh-Hant", { granularity: "word" })
+    : null;
 
-  chunks.forEach(chunk => {
-    const covered = new Array(chunk.length).fill(false);
+  for (const block of blocks) {
+    const occupied = new Array(block.length).fill(false);
 
-    // 1) 優先比對高頻專有名詞庫（4字 -> 3字 -> 2字）
-    let idx = 0;
-    while (idx < chunk.length) {
-      let matched = null;
-      for (let len = 4; len >= 2; len--) {
-        if (idx + len <= chunk.length) {
-          const sub = chunk.slice(idx, idx + len);
-          if (DICT_WORDS.has(sub)) {
-            matched = sub;
-            break;
+    // 1. 優先匹配 4 字／3 字詞庫專有名詞（避免重複切出子詞）
+    for (let len = 4; len >= 3; len--) {
+      for (let i = 0; i <= block.length - len; i++) {
+        if (occupied.slice(i, i + len).some(Boolean)) continue;
+        const sub = block.slice(i, i + len);
+        if (DICT_WORDS.has(sub) && !STOP_WORDS.has(sub)) {
+          wordSet.add(sub);
+          for (let k = i; k < i + len; k++) occupied[k] = true;
+        }
+      }
+    }
+
+    // 2. 自動辨識「台灣常見姓氏 + 2字名字」3 字人名（如 吳旻潔、馮萱榕、簡舒培、何欣純）
+    for (let i = 0; i <= block.length - 3; i++) {
+      if (occupied.slice(i, i + 3).some(Boolean)) continue;
+      const candidateName = block.slice(i, i + 3);
+      if (COMMON_SURNAMES.has(candidateName[0]) && !STOP_WORDS.has(candidateName)) {
+        // 避免把「台灣人」、「林口區」等地名誤判為人名
+        if (!/[區市縣省國鎮鄉村路街巷弄樓號年日]/.test(candidateName)) {
+          wordSet.add(candidateName);
+          for (let k = i; k < i + 3; k++) occupied[k] = true;
+        }
+      }
+    }
+
+    // 3. 使用瀏覽器原生繁體中文分詞器切分剩餘語意詞彙
+    if (segmenter) {
+      for (const seg of segmenter.segment(block)) {
+        const w = seg.segment;
+        const idx = seg.index;
+        if (w.length >= 2 && w.length <= 4 && !STOP_WORDS.has(w)) {
+          const isOverlapping = occupied.slice(idx, idx + w.length).some(Boolean);
+          if (!isOverlapping) {
+            wordSet.add(w);
           }
         }
       }
-      if (matched) {
-        if (!STOP_WORDS.has(matched)) foundSet.add(matched);
-        for (let k = idx; k < idx + matched.length; k++) covered[k] = true;
-        idx += matched.length;
-      } else {
-        idx++;
-      }
-    }
-
-    // 2) 自動辨識「台灣常見姓氏 + 2字名字」的 3 字人名（如 吳旻潔、馮萱榕、簡舒培、何欣純）
-    for (let i = 0; i <= chunk.length - 3; i++) {
-      if (covered[i] || covered[i + 1] || covered[i + 2]) continue;
-      const surname = chunk[i];
-      const name3 = chunk.slice(i, i + 3);
-      if (COMMON_SURNAMES.has(surname) && !STOP_WORDS.has(name3)) {
-        // 確認後兩個字不是常見動詞/介詞（如「陳表示」「林指出」「王認為」）
-        const tail2 = chunk.slice(i + 1, i + 3);
-        if (!STOP_WORDS.has(tail2) && !/[的了在是與和於向對為被把將給說稱問]/.test(name3)) {
-          foundSet.add(name3);
-          covered[i] = covered[i + 1] = covered[i + 2] = true;
-        }
-      }
-    }
-
-    // 3) 對尚未覆蓋的片段使用瀏覽器原生繁體中文分詞器（Intl.Segmenter）自然斷詞，避免亂切字
-    let segStart = -1;
-    for (let i = 0; i <= chunk.length; i++) {
-      if (i < chunk.length && !covered[i]) {
-        if (segStart === -1) segStart = i;
-      } else if (segStart !== -1) {
-        const subChunk = chunk.slice(segStart, i);
-        if (zhSegmenter) {
-          const segments = Array.from(zhSegmenter.segment(subChunk));
-          for (const s of segments) {
-            const w = s.segment;
-            if (w.length >= 2 && w.length <= 4 && !STOP_WORDS.has(w)) {
-              foundSet.add(w);
-            }
-          }
-        } else if (subChunk.length >= 2 && subChunk.length <= 4 && !STOP_WORDS.has(subChunk)) {
-          foundSet.add(subChunk);
-        }
-        segStart = -1;
-      }
-    }
-  });
-
-  const result = [];
-  foundSet.forEach(word => {
-    const charFirstSymbols = [];
-    let knownCount = 0;
-    for (const ch of word) {
-      const sym = getCharFirstZhuyinSymbol(ch);
-      charFirstSymbols.push(sym);
-      if (sym) knownCount++;
-    }
-    if (knownCount > 0) {
-      result.push({
-        word,
-        firstChar: word[0],
-        length: word.length,
-        firstWordSymbol: charFirstSymbols[0] || "",
-        charFirstSymbols
-      });
-    }
-  });
-
-  return result;
-}
-
-/**
- * 6. 候選池與「首字第一注音 ➔ 直接選首字」判斷邏輯
- */
-function getActiveSymbolListForPicker() {
-  const activeSet = new Set();
-  trickState.candidates.forEach(c => {
-    if (settings.matchMode === "whole") {
-      c.charFirstSymbols.forEach(s => { if (s) activeSet.add(s); });
     } else {
-      if (c.firstWordSymbol) activeSet.add(c.firstWordSymbol);
-    }
-  });
-  return activeSet;
-}
-
-function getUniqueFirstChars(candidates) {
-  const map = new Map();
-  candidates.forEach(c => {
-    if (!map.has(c.firstChar)) {
-      map.set(c.firstChar, []);
-    }
-    map.get(c.firstChar).push(c);
-  });
-  return map;
-}
-
-function pickNextBestQuestion(candidates, askedHistory) {
-  if (candidates.length <= 1) return null;
-
-  const askedKeys = new Set(askedHistory.map(h => `${h.type}:${h.value}`));
-  const total = candidates.length;
-  const idealHalf = total / 2;
-
-  // 階段一：先問「第一個字的第一個注音」
-  if (!trickState.selectedFirstSymbol) {
-    let bestSym = null;
-    let bestDiff = Infinity;
-
-    for (const sym of ALL_FIRST_ZHUYIN_LIST) {
-      if (askedKeys.has(`firstSym:${sym}`)) continue;
-      let yesCount = 0;
-      for (const c of candidates) {
-        const match = settings.matchMode === "whole"
-          ? c.charFirstSymbols.includes(sym)
-          : c.firstWordSymbol === sym;
-        if (match) yesCount++;
-      }
-      if (yesCount > 0 && yesCount < total) {
-        const diff = Math.abs(yesCount - idealHalf);
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestSym = sym;
+      for (let i = 0; i <= block.length - 2; i += 2) {
+        if (!occupied[i] && !occupied[i + 1]) {
+          const w = block.slice(i, i + 2);
+          if (!STOP_WORDS.has(w)) wordSet.add(w);
         }
       }
     }
-
-    if (bestSym) {
-      return { type: "firstSym", value: bestSym, label: bestSym };
-    }
   }
 
-  // 階段二：直接問「第一個字」
-  const firstCharMap = getUniqueFirstChars(candidates);
-  if (firstCharMap.size > 1) {
-    let bestChar = null;
-    let bestDiff = Infinity;
-    for (const [ch, list] of firstCharMap.entries()) {
-      if (askedKeys.has(`firstChar:${ch}`)) continue;
-      const yesCount = list.length;
-      if (yesCount > 0 && yesCount < total) {
-        const diff = Math.abs(yesCount - idealHalf);
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestChar = ch;
-        }
-      }
-    }
-    if (bestChar) {
-      return { type: "firstChar", value: bestChar, label: bestChar };
-    }
-  }
-
-  // 階段三：若第一個字相同，改用第二個字的第一注音或字數區分
-  let bestSecSym = null;
-  let bestSecDiff = Infinity;
-  for (const sym of ALL_FIRST_ZHUYIN_LIST) {
-    if (askedKeys.has(`secSym:${sym}`)) continue;
-    let yesCount = 0;
-    for (const c of candidates) {
-      if (c.charFirstSymbols[1] === sym) yesCount++;
-    }
-    if (yesCount > 0 && yesCount < total) {
-      const diff = Math.abs(yesCount - idealHalf);
-      if (diff < bestSecDiff) {
-        bestSecDiff = diff;
-        bestSecSym = sym;
-      }
-    }
-  }
-  if (bestSecSym) {
-    return { type: "secSym", value: bestSecSym, label: bestSecSym };
-  }
-
-  for (const len of [2, 3, 4]) {
-    if (askedKeys.has(`len:${len}`)) continue;
-    let yesCount = 0;
-    for (const c of candidates) {
-      if (c.length === len) yesCount++;
-    }
-    if (yesCount > 0 && yesCount < total) {
-      return { type: "len", value: len, label: `${len}字` };
-    }
-  }
-
-  return null;
+  return Array.from(wordSet)
+    .map(word => {
+      const chars = Array.from(word);
+      const firstSymbols = chars.map(ch => getCharFirstZhuyin(ch)).filter(Boolean);
+      const firstWordSymbol = getCharFirstZhuyin(chars[0]);
+      return {
+        word,
+        firstChar: chars[0],
+        firstWordSymbol,
+        allFirstSymbols: firstSymbols
+      };
+    })
+    .filter(item => item.firstWordSymbol);
 }
 
 /**
- * 7. 嚴格僅在「文章內文頁」擷取可視範圍文字
+ * 6. 視窗文字擷取（僅在文章內文頁執行，完全不抓首頁）
  */
 function captureVisibleWords() {
   if (currentArticleId === null) return;
-  const artView = document.getElementById("article-view");
-  if (!artView || artView.style.display === "none") return;
+  if (trickState.phase === "ASKING" || trickState.phase === "REVEALED") return;
 
-  const elements = artView.querySelectorAll("#art-title, #art-content p");
-  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const viewportH = window.innerHeight;
+  const headerBottom = document.querySelector("header.yahoo-header").getBoundingClientRect().bottom;
+  const targets = document.querySelectorAll("#art-title, #art-content p");
+
   let visibleText = "";
-
-  elements.forEach(el => {
+  targets.forEach(el => {
     const rect = el.getBoundingClientRect();
-    if (rect.bottom > 50 && rect.top < vh - 10) {
-      visibleText += " " + el.innerText;
+    if (rect.width === 0 || rect.height === 0) return;
+    if (rect.bottom > headerBottom + 4 && rect.top < viewportH - 12) {
+      visibleText += " " + el.textContent;
     }
   });
 
-  if (!visibleText.trim()) {
-    visibleText = document.getElementById("art-title").innerText + " " + document.getElementById("art-content").innerText;
-  }
-
-  const extracted = extractChineseWordsFromText(visibleText);
-  if (extracted.length >= 1) {
-    trickState.lockedWords = extracted;
-    trickState.candidates = [...extracted];
+  const parsedWords = segmentChineseWords(visibleText);
+  if (parsedWords.length >= 1) {
+    trickState.lockedWords = parsedWords;
+    trickState.candidates = [...parsedWords];
+    trickState.askedHistory = [];
+    trickState.currentQuestion = null;
     trickState.selectedFirstSymbol = null;
     trickState.phase = "LOCKED";
-    updateHotPillsHint();
     updateDebugPanel();
   }
 }
@@ -1361,21 +1305,182 @@ function scheduleViewportCapture() {
 }
 
 /**
- * 8. 頂部熱搜膠囊暗號提示
+ * 7. 核心篩選與自動提問引擎（首字第一注音 ➔ 直接篩選第一個字）
+ */
+function pickNextQuestion() {
+  const list = trickState.candidates;
+  if (list.length <= 1) return null;
+
+  // 模式：先問首字第一注音 -> 確認後直接問第一個字
+  if (settings.matchMode === "sequential") {
+    if (!trickState.selectedFirstSymbol) {
+      const symbolCounts = new Map();
+      list.forEach(item => {
+        const sym = item.firstWordSymbol;
+        if (sym) symbolCounts.set(sym, (symbolCounts.get(sym) || 0) + 1);
+      });
+
+      const askedSyms = new Set(
+        trickState.askedHistory.filter(h => h.type === "firstSymbol").map(h => h.value)
+      );
+
+      let bestSym = null;
+      let bestDiff = Infinity;
+      const half = list.length / 2;
+
+      for (const [sym, count] of symbolCounts.entries()) {
+        if (askedSyms.has(sym) || count === 0 || count === list.length) continue;
+        const diff = Math.abs(count - half);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestSym = sym;
+        }
+      }
+
+      if (bestSym) {
+        return { type: "firstSymbol", value: bestSym };
+      }
+    }
+
+    // 第二步：直接篩選「第一個字」
+    const charCounts = new Map();
+    list.forEach(item => {
+      charCounts.set(item.firstChar, (charCounts.get(item.firstChar) || 0) + 1);
+    });
+
+    const askedChars = new Set(
+      trickState.askedHistory.filter(h => h.type === "firstChar").map(h => h.value)
+    );
+
+    let bestChar = null;
+    let bestCount = 0;
+    for (const [ch, count] of charCounts.entries()) {
+      if (askedChars.has(ch) || count === list.length) continue;
+      if (count > bestCount) {
+        bestCount = count;
+        bestChar = ch;
+      }
+    }
+
+    if (bestChar) {
+      return { type: "firstChar", value: bestChar };
+    }
+  } else {
+    // 僅首字第一注音 或 整詞含該注音
+    const symbolCounts = new Map();
+    list.forEach(item => {
+      const syms = settings.matchMode === "whole"
+        ? new Set(item.allFirstSymbols)
+        : new Set([item.firstWordSymbol]);
+      syms.forEach(sym => {
+        if (sym) symbolCounts.set(sym, (symbolCounts.get(sym) || 0) + 1);
+      });
+    });
+
+    const askedSyms = new Set(trickState.askedHistory.map(h => h.value));
+    let bestSym = null;
+    let bestDiff = Infinity;
+    const half = list.length / 2;
+
+    for (const [sym, count] of symbolCounts.entries()) {
+      if (askedSyms.has(sym) || count === 0 || count === list.length) continue;
+      const diff = Math.abs(count - half);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestSym = sym;
+      }
+    }
+
+    if (bestSym) {
+      return { type: "firstSymbol", value: bestSym };
+    }
+  }
+
+  return null;
+}
+
+function applyAnswer(answer) {
+  const q = trickState.currentQuestion;
+  if (!q) return;
+
+  trickState.askedHistory.push({
+    type: q.type,
+    value: q.value,
+    answer,
+    prevCandidates: [...trickState.candidates],
+    prevSelectedSymbol: trickState.selectedFirstSymbol
+  });
+
+  if (q.type === "firstSymbol") {
+    if (answer === "yes") {
+      trickState.selectedFirstSymbol = q.value;
+    }
+    trickState.candidates = trickState.candidates.filter(item => {
+      const hasIt = settings.matchMode === "whole"
+        ? item.allFirstSymbols.includes(q.value)
+        : item.firstWordSymbol === q.value;
+      return answer === "yes" ? hasIt : !hasIt;
+    });
+  } else if (q.type === "firstChar") {
+    trickState.candidates = trickState.candidates.filter(item => {
+      const isMatch = item.firstChar === q.value;
+      return answer === "yes" ? isMatch : !isMatch;
+    });
+  }
+
+  advanceTrickStep();
+}
+
+function undoLastAnswer() {
+  if (trickState.askedHistory.length === 0) return;
+  const last = trickState.askedHistory.pop();
+  trickState.candidates = last.prevCandidates;
+  trickState.selectedFirstSymbol = last.prevSelectedSymbol;
+  trickState.phase = "ASKING";
+  advanceTrickStep();
+}
+
+function advanceTrickStep() {
+  updateHotPillsHint();
+
+  if (trickState.candidates.length === 1) {
+    revealAnswer(trickState.candidates[0].word);
+    return;
+  }
+
+  if (trickState.candidates.length === 0) {
+    trickState.candidates = [...trickState.lockedWords];
+    trickState.askedHistory = [];
+    trickState.selectedFirstSymbol = null;
+  }
+
+  const nextQ = pickNextQuestion();
+  if (!nextQ) {
+    revealAnswer(trickState.candidates[0].word);
+    return;
+  }
+
+  trickState.currentQuestion = nextQ;
+  renderCueOnHeader();
+  if (document.getElementById("zhuyin-picker-drawer").style.display === "block") {
+    renderZhuyinPickerGrid();
+  }
+  updateDebugPanel();
+}
+
+/**
+ * 8. 頂部次分類暗號列
  */
 function updateHotPillsHint() {
-  const defaultPills = ["台積電擴廠", "東北季風", "實價登錄", "台北捷運"];
+  const defaultPills = ["聽新聞", "AI 事件整理", "Yahoo畫重點", "熱門新聞", "天氣"];
   const list = trickState.candidates;
 
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const pill = document.getElementById(`pill-${i}`);
     if (!pill) continue;
     if (list && list.length > 0 && list[i]) {
       pill.textContent = list[i].word;
       pill.classList.add("candidate-hint");
-    } else if (list && list.length > 0) {
-      pill.textContent = "—";
-      pill.classList.remove("candidate-hint");
     } else {
       pill.textContent = defaultPills[i];
       pill.classList.remove("candidate-hint");
@@ -1388,12 +1493,11 @@ function updateHotPillsHint() {
  */
 function checkStartAskingMode() {
   if (currentArticleId !== null) return;
-  if (window.scrollY > 35) return;
   if (trickState.phase !== "LOCKED" || trickState.candidates.length === 0) return;
 
   clearTimeout(trickState.startTimer);
   trickState.startTimer = setTimeout(() => {
-    if (currentArticleId === null && window.scrollY <= 35 && trickState.phase === "LOCKED") {
+    if (currentArticleId === null && trickState.phase === "LOCKED") {
       enterAskingPhase();
     }
   }, settings.startAfter);
@@ -1401,134 +1505,32 @@ function checkStartAskingMode() {
 
 function enterAskingPhase() {
   trickState.phase = "ASKING";
-  trickState.askedHistory = [];
-  trickState.selectedFirstSymbol = null;
   document.getElementById("perform-gesture-layer").style.display = "block";
-  advanceQuestion();
-}
-
-function advanceQuestion() {
-  const cueBtn = document.getElementById("magic-cue-btn");
   updateHotPillsHint();
-  updateDebugPanel();
-  renderZhuyinPickerGrid();
 
   if (trickState.candidates.length === 1) {
     revealAnswer(trickState.candidates[0].word);
     return;
   }
 
-  if (trickState.candidates.length === 0) {
-    cueBtn.className = "magic-pill-btn revealed";
-    cueBtn.textContent = "無符合詞";
-    trickState.phase = "REVEALED";
-    closeZhuyinPicker();
-    return;
-  }
-
-  const nextQ = pickNextBestQuestion(trickState.candidates, trickState.askedHistory);
-  if (!nextQ) {
+  const firstQ = pickNextQuestion();
+  if (!firstQ) {
     revealAnswer(trickState.candidates[0].word);
     return;
   }
 
-  trickState.currentQuestion = nextQ;
-  cueBtn.className = "magic-pill-btn active-cue";
-  cueBtn.innerHTML = `${nextQ.label}<span class="remain-badge">${trickState.candidates.length}</span>`;
+  trickState.currentQuestion = firstQ;
+  renderCueOnHeader();
+  updateDebugPanel();
 }
 
-function selectFirstSymbolDirect(sym) {
-  if (trickState.phase !== "ASKING" && trickState.phase !== "LOCKED") return;
-  if (trickState.phase === "LOCKED") {
-    trickState.phase = "ASKING";
-    document.getElementById("perform-gesture-layer").style.display = "block";
-  }
-
-  const prev = [...trickState.candidates];
-  const filtered = prev.filter(item => {
-    if (settings.matchMode === "whole") {
-      return item.charFirstSymbols.includes(sym);
-    }
-    return item.firstWordSymbol === sym;
-  });
-
-  if (filtered.length === 0) return;
-
-  trickState.askedHistory.push({
-    type: "firstSym",
-    value: sym,
-    answer: "有",
-    prevCandidates: prev,
-    prevSelectedSym: trickState.selectedFirstSymbol
-  });
-
-  trickState.candidates = filtered;
-  if (settings.matchMode === "sequential") {
-    trickState.selectedFirstSymbol = sym;
-  }
-  advanceQuestion();
-}
-
-function selectFirstCharDirect(ch) {
-  const prev = [...trickState.candidates];
-  const filtered = prev.filter(item => item.firstChar === ch);
-  if (filtered.length === 0) return;
-
-  trickState.askedHistory.push({
-    type: "firstChar",
-    value: ch,
-    answer: "有",
-    prevCandidates: prev,
-    prevSelectedSym: trickState.selectedFirstSymbol
-  });
-
-  trickState.candidates = filtered;
-  advanceQuestion();
-}
-
-function handleAnswer(isYes) {
-  if (trickState.phase !== "ASKING" || !trickState.currentQuestion) return;
+function renderCueOnHeader() {
+  const cueBtn = document.getElementById("magic-cue-btn");
   const q = trickState.currentQuestion;
-  const prev = [...trickState.candidates];
+  if (!q) return;
 
-  const filtered = prev.filter(item => {
-    let match = false;
-    if (q.type === "firstSym") {
-      match = settings.matchMode === "whole"
-        ? item.charFirstSymbols.includes(q.value)
-        : item.firstWordSymbol === q.value;
-    } else if (q.type === "firstChar") {
-      match = item.firstChar === q.value;
-    } else if (q.type === "secSym") {
-      match = item.charFirstSymbols[1] === q.value;
-    } else if (q.type === "len") {
-      match = item.length === q.value;
-    }
-    return isYes ? match : !match;
-  });
-
-  trickState.askedHistory.push({
-    ...q,
-    answer: isYes ? "有" : "無",
-    prevCandidates: prev,
-    prevSelectedSym: trickState.selectedFirstSymbol
-  });
-
-  trickState.candidates = filtered;
-  if (isYes && q.type === "firstSym" && settings.matchMode === "sequential") {
-    trickState.selectedFirstSymbol = q.value;
-  }
-  advanceQuestion();
-}
-
-function undoLastAnswer() {
-  if ((trickState.phase !== "ASKING" && trickState.phase !== "REVEALED") || trickState.askedHistory.length === 0) return;
-  const last = trickState.askedHistory.pop();
-  trickState.candidates = last.prevCandidates;
-  trickState.selectedFirstSymbol = last.prevSelectedSym || null;
-  trickState.phase = "ASKING";
-  document.getElementById("perform-gesture-layer").style.display = "block";
-  advanceQuestion();
+  cueBtn.className = "magic-pill-btn active-cue";
+  cueBtn.innerHTML = `${q.value}<span class="remain-badge">${trickState.candidates.length}</span>`;
 }
 
 function revealAnswer(word) {
@@ -1540,6 +1542,13 @@ function revealAnswer(word) {
   updateHotPillsHint();
   updateDebugPanel();
 }
+
+const SEARCH_ICON_SVG = `
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="7"></circle>
+    <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+  </svg>
+`;
 
 function resetTrick() {
   clearTimeout(trickState.stopTimer);
@@ -1555,7 +1564,7 @@ function resetTrick() {
   document.getElementById("perform-gesture-layer").style.display = "none";
   const cueBtn = document.getElementById("magic-cue-btn");
   cueBtn.className = "magic-pill-btn";
-  cueBtn.textContent = "焦點快訊";
+  cueBtn.innerHTML = SEARCH_ICON_SVG;
   updateHotPillsHint();
   updateDebugPanel();
 }
@@ -1563,174 +1572,185 @@ function resetTrick() {
 /**
  * 10. 快速選單 UI（第一步顯示 37 注音盤 -> 第二步直接顯示篩出的第一個字按鈕）
  */
+function openZhuyinPicker() {
+  if (trickState.phase !== "ASKING") return;
+  renderZhuyinPickerGrid();
+  document.getElementById("zhuyin-picker-drawer").style.display = "block";
+}
+
+function closeZhuyinPicker() {
+  document.getElementById("zhuyin-picker-drawer").style.display = "none";
+}
+
 function renderZhuyinPickerGrid() {
   const grid = document.getElementById("zhuyin-grid");
-  const title = document.getElementById("picker-step-title");
-  if (!grid) return;
+  const titleEl = document.getElementById("picker-step-title");
+  grid.innerHTML = "";
 
-  if (settings.matchMode === "sequential" && trickState.selectedFirstSymbol) {
-    const firstCharMap = getUniqueFirstChars(trickState.candidates);
-    title.textContent = `已選「${trickState.selectedFirstSymbol}」➔ 直接選第一個字（剩 ${trickState.candidates.length} 詞）`;
-    grid.style.gridTemplateColumns = "repeat(5, 1fr)";
-    grid.innerHTML = Array.from(firstCharMap.keys()).map(ch => `
-      <div class="char-key" data-ch="${ch}">${ch}</div>
-    `).join("");
+  // 第二步：已選定首字第一個注音 -> 直接顯示對應的「第一個字」供點選
+  if (trickState.selectedFirstSymbol) {
+    titleEl.textContent = `選擇第 1 個字（注音「${trickState.selectedFirstSymbol}」，剩 ${trickState.candidates.length} 詞）`;
 
-    grid.querySelectorAll(".char-key").forEach(btn => {
+    const uniqueFirstChars = [];
+    const seen = new Set();
+    trickState.candidates.forEach(item => {
+      if (!seen.has(item.firstChar)) {
+        seen.add(item.firstChar);
+        uniqueFirstChars.push(item.firstChar);
+      }
+    });
+
+    uniqueFirstChars.forEach(ch => {
+      const btn = document.createElement("div");
+      btn.className = "char-key";
+      btn.textContent = ch;
       btn.addEventListener("click", () => {
-        selectFirstCharDirect(btn.dataset.ch);
+        trickState.askedHistory.push({
+          type: "firstChar",
+          value: ch,
+          answer: "yes",
+          prevCandidates: [...trickState.candidates],
+          prevSelectedSymbol: trickState.selectedFirstSymbol
+        });
+        trickState.candidates = trickState.candidates.filter(item => item.firstChar === ch);
+        advanceTrickStep();
       });
+      grid.appendChild(btn);
     });
     return;
   }
 
-  const activeSyms = getActiveSymbolListForPicker();
-  title.textContent = `選第一個字的第一個注音（剩 ${trickState.candidates.length} 詞）`;
-  grid.style.gridTemplateColumns = "repeat(7, 1fr)";
+  // 第一步：顯示 37 個注音符號盤（亮起目前候選詞擁有的首字第一注音）
+  titleEl.textContent = `點擊第 1 個字的第一個注音（剩 ${trickState.candidates.length} 詞）`;
+  const availSymbols = new Set();
+  trickState.candidates.forEach(item => {
+    if (item.firstWordSymbol) availSymbols.add(item.firstWordSymbol);
+  });
 
-  grid.innerHTML = ALL_FIRST_ZHUYIN_LIST.map(sym => {
-    const isAvail = activeSyms.has(sym);
-    return `<div class="zy-key ${isAvail ? "available" : "dimmed"}" data-sym="${sym}">${sym}</div>`;
-  }).join("");
-
-  grid.querySelectorAll(".zy-key.available").forEach(keyEl => {
-    keyEl.addEventListener("click", () => {
-      selectFirstSymbolDirect(keyEl.dataset.sym);
-    });
+  ALL_FIRST_ZHUYIN_LIST.forEach(sym => {
+    const btn = document.createElement("div");
+    const isAvail = availSymbols.has(sym);
+    btn.className = "zy-key " + (isAvail ? "available" : "dimmed");
+    btn.textContent = sym;
+    if (isAvail) {
+      btn.addEventListener("click", () => {
+        trickState.askedHistory.push({
+          type: "firstSymbol",
+          value: sym,
+          answer: "yes",
+          prevCandidates: [...trickState.candidates],
+          prevSelectedSymbol: trickState.selectedFirstSymbol
+        });
+        trickState.selectedFirstSymbol = sym;
+        trickState.candidates = trickState.candidates.filter(item => item.firstWordSymbol === sym);
+        advanceTrickStep();
+      });
+    }
+    grid.appendChild(btn);
   });
 }
 
-function toggleZhuyinPicker() {
-  const drawer = document.getElementById("zhuyin-picker-drawer");
-  if (drawer.style.display === "block") {
-    drawer.style.display = "none";
-  } else {
-    renderZhuyinPickerGrid();
-    drawer.style.display = "block";
+document.getElementById("magic-cue-btn").addEventListener("click", () => {
+  if (trickState.phase === "ASKING") {
+    const drawer = document.getElementById("zhuyin-picker-drawer");
+    if (drawer.style.display === "block") {
+      closeZhuyinPicker();
+    } else {
+      openZhuyinPicker();
+    }
+  } else if (trickState.phase === "REVEALED") {
+    resetTrick();
   }
-}
+});
 
-function closeZhuyinPicker() {
-  const drawer = document.getElementById("zhuyin-picker-drawer");
-  if (drawer) drawer.style.display = "none";
-}
+document.getElementById("picker-close-btn").addEventListener("click", closeZhuyinPicker);
+document.getElementById("picker-undo-btn").addEventListener("click", undoLastAnswer);
+document.getElementById("picker-reset-btn").addEventListener("click", resetTrick);
 
 /**
- * 11. 手勢與按鈕互動
+ * 11. 表演模式隐形手勢感應（上滑=有、下滑=沒有、左右滑=復原）
  */
-(function initGestures() {
+(function initGestureLayer() {
   const layer = document.getElementById("perform-gesture-layer");
-  let startX = 0, startY = 0;
+  let startX = 0, startY = 0, startTime = 0;
 
   layer.addEventListener("touchstart", e => {
-    if (e.touches.length === 1) {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    }
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
   }, { passive: true });
 
   layer.addEventListener("touchend", e => {
-    if (e.changedTouches.length === 0) return;
+    if (trickState.phase !== "ASKING") return;
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
+    const dt = Date.now() - startTime;
+    if (dt > 800) return;
 
-    if (Math.max(absX, absY) < 28) return;
-    closeZhuyinPicker();
-
-    if (absY > absX) {
+    if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx) * 1.2) {
       const isUp = dy < 0;
-      const isYes = settings.swipeUpMeans === "yes" ? isUp : !isUp;
-      handleAnswer(isYes);
-    } else {
+      const ans = isUp
+        ? (settings.swipeUpMeans === "yes" ? "yes" : "no")
+        : (settings.swipeUpMeans === "yes" ? "no" : "yes");
+      applyAnswer(ans);
+    } else if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
       undoLastAnswer();
     }
   }, { passive: true });
-
-  layer.addEventListener("pointerdown", e => {
-    if (e.pointerType === "touch") return;
-    startX = e.clientX;
-    startY = e.clientY;
-  });
-
-  layer.addEventListener("pointerup", e => {
-    if (e.pointerType === "touch") return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-    if (Math.max(absX, absY) < 28) return;
-    closeZhuyinPicker();
-
-    if (absY > absX) {
-      const isUp = dy < 0;
-      const isYes = settings.swipeUpMeans === "yes" ? isUp : !isUp;
-      handleAnswer(isYes);
-    } else {
-      undoLastAnswer();
-    }
-  });
-
-  window.addEventListener("keydown", e => {
-    if (trickState.phase !== "ASKING" && trickState.phase !== "REVEALED") return;
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      handleAnswer(settings.swipeUpMeans === "yes");
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      handleAnswer(settings.swipeUpMeans !== "yes");
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      undoLastAnswer();
-    }
-  });
-
-  document.getElementById("magic-cue-btn").addEventListener("click", () => {
-    if (trickState.phase === "ASKING" || trickState.phase === "LOCKED") {
-      toggleZhuyinPicker();
-    } else if (trickState.phase === "REVEALED") {
-      resetTrick();
-    } else {
-      openSettingsModal();
-    }
-  });
-
-  document.getElementById("picker-close-btn").addEventListener("click", closeZhuyinPicker);
-  document.getElementById("picker-undo-btn").addEventListener("click", undoLastAnswer);
-  document.getElementById("picker-reset-btn").addEventListener("click", resetTrick);
 })();
 
 /**
- * 12. 清洗新聞正文段落（過濾掉 Yahoo 重複標題、記者署名、Google 偏好提示等雜訊）
+ * 12. 輕量提示框
  */
-function sanitizeArticleParagraphs(paragraphs, articleTitle) {
-  if (!Array.isArray(paragraphs)) return [];
-  const normTitle = (articleTitle || "").replace(/\s+/g, "").slice(0, 14);
-
-  return paragraphs
-    .map(p => p.trim())
-    .filter(p => {
-      if (p.length < 12) return false;
-      // 過濾「將 Yahoo 設為首選來源...」或「加入為 Google 偏好來源」
-      if (/將\s*Yahoo\s*設為首選來源|加入為\s*Google\s*偏好來源|點我看更多|延伸閱讀|相關新聞|未經授權請勿轉載/i.test(p)) {
-        return false;
-      }
-      // 過濾包含「更新時間 202x年...」與標題重複的頂部導言雜訊段
-      const normP = p.replace(/\s+/g, "");
-      if (normTitle && normP.startsWith(normTitle) && /更新時間|記者|特派|報導/.test(p)) {
-        return false;
-      }
-      if (normTitle && normP === normTitle) {
-        return false;
-      }
-      return true;
-    });
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast-msg");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
 }
 
 /**
- * 13. 新聞畫面渲染與 Cloudflare Worker 即時抓取
+ * 13. 新聞畫面渲染與 Cloudflare Worker 即時抓取（含缺圖自動生成精緻分類插畫縮圖）
  */
+function buildFallbackThumbSvg(catName, title) {
+  const shortTag = (catName || "即時").slice(0, 2);
+  const keyChar = (title || "新").replace(/[^\u4e00-\u9fa5]/g, "")[0] || "報";
+  const paletteMap = {
+    "科技": ["#1e3c72", "#2a5298"],
+    "財經": ["#134e5e", "#2b8a6e"],
+    "生活": ["#5c3a7e", "#8e54e9"],
+    "國際": ["#283c86", "#45a247"],
+    "焦點": ["#4a00a3", "#7928ca"]
+  };
+  const [c1, c2] = paletteMap[catName] || ["#2b5876", "#4e4376"];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="100%" stop-color="${c2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#g)"/>
+    <circle cx="195" cy="45" r="55" fill="rgba(255,255,255,0.08)"/>
+    <circle cx="40" cy="205" r="70" fill="rgba(255,255,255,0.06)"/>
+    <text x="120" y="116" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-family="sans-serif" font-size="54" font-weight="800">${keyChar}</text>
+    <rect x="68" y="144" width="104" height="32" rx="16" fill="rgba(0,0,0,0.28)"/>
+    <text x="120" y="165" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="700">${shortTag}快訊</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function getPseudoCommentCount(title) {
+  let hash = 0;
+  for (let i = 0; i < title.length; i++) {
+    hash = (hash * 31 + title.charCodeAt(i)) % 180;
+  }
+  return hash + 12;
+}
+
 function renderFeed() {
   const heroEl = document.getElementById("hero-card");
   const listEl = document.getElementById("news-list");
@@ -1742,44 +1762,47 @@ function renderFeed() {
   const hero = filtered[0] || newsData[0];
   const rest = filtered.slice(1);
 
-  const heroBgStyle = hero.imageUrl
-    ? `background-image: url('${hero.imageUrl}');`
-    : `background: ${hero.color};`;
-
-  // 修正：如果分類已經是「焦點」，標籤就顯示「焦點新聞」，避免出現「焦點焦點」
-  const badgeText = hero.catName === "焦點" ? "焦點新聞" : `${hero.catName}焦點`;
+  const heroFallbackUri = buildFallbackThumbSvg(hero.catName, hero.title);
+  const heroImgUrl = hero.imageUrl || heroFallbackUri;
+  const heroBgStyle = `background-image: url('${heroImgUrl}');`;
+  const totalCount = Math.max(filtered.length, 1);
+  const heroComments = getPseudoCommentCount(hero.title);
 
   heroEl.innerHTML = `
     <div class="hero-img" style="${heroBgStyle}">
-      <div class="hero-caption">
-        <span class="badge-tag">${badgeText}</span>
-        <h2 class="hero-title">${hero.title}</h2>
+      <div class="hero-top-row">
+        <span class="hero-counter-pill">1/${totalCount}</span>
       </div>
-    </div>
-    <div class="hero-meta">
-      <span>${hero.source}</span>
-      <span>${hero.time}</span>
+      <div class="hero-caption">
+        <h2 class="hero-title">${hero.title}</h2>
+        <div class="hero-comment-row">
+          <span>💬</span>
+          <span>${heroComments} 則留言</span>
+        </div>
+      </div>
     </div>
   `;
   heroEl.onclick = () => openArticle(hero.id);
 
-  listEl.innerHTML = rest.map(item => `
-    <article class="news-item" data-id="${item.id}">
-      <div class="news-item-body">
-        <h3 class="news-item-title">${item.title}</h3>
-        <div class="news-item-meta">
-          <span>${item.source}</span>
-          <span>·</span>
-          <span>${item.time}</span>
+  listEl.innerHTML = rest.map(item => {
+    const fallbackUri = buildFallbackThumbSvg(item.catName, item.title);
+    const thumbSrc = item.imageUrl || fallbackUri;
+    const comments = getPseudoCommentCount(item.title);
+    return `
+      <article class="news-item" data-id="${item.id}">
+        <div class="news-thumb">
+          <img src="${thumbSrc}" alt="" onerror="this.onerror=null; this.src='${fallbackUri}';" />
         </div>
-      </div>
-      <div class="news-thumb" style="background: ${item.color};">
-        ${item.imageUrl
-          ? `<img src="${item.imageUrl}" alt="" onerror="this.style.display='none';" />`
-          : `<span>${item.catName}</span>`}
-      </div>
-    </article>
-  `).join("");
+        <div class="news-item-body">
+          <h3 class="news-item-title">${item.title}</h3>
+          <div class="news-item-meta">
+            <span>${item.source} · ${item.time}</span>
+            <span class="news-comment-count">💬 ${comments}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 
   listEl.querySelectorAll(".news-item").forEach(el => {
     el.onclick = () => openArticle(el.dataset.id);
@@ -1791,16 +1814,18 @@ function renderRelatedArticles(currentId) {
   if (!relatedList) return;
   const others = newsData.filter(n => n.id !== currentId).slice(0, 4);
 
-  relatedList.innerHTML = others.map(item => `
-    <div class="related-item" data-id="${item.id}">
-      <div class="related-item-title">${item.title}</div>
-      <div class="related-item-thumb" style="background: ${item.color};">
-        ${item.imageUrl
-          ? `<img src="${item.imageUrl}" alt="" onerror="this.style.display='none';" />`
-          : `<span>${item.catName}</span>`}
+  relatedList.innerHTML = others.map(item => {
+    const fallbackUri = buildFallbackThumbSvg(item.catName, item.title);
+    const thumbSrc = item.imageUrl || fallbackUri;
+    return `
+      <div class="related-item" data-id="${item.id}">
+        <div class="related-item-title">${item.title}</div>
+        <div class="related-item-thumb">
+          <img src="${thumbSrc}" alt="" onerror="this.onerror=null; this.src='${fallbackUri}';" />
+        </div>
       </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 
   relatedList.querySelectorAll(".related-item").forEach(el => {
     el.onclick = () => openArticle(el.dataset.id);
@@ -1810,6 +1835,11 @@ function renderRelatedArticles(currentId) {
 async function openArticle(id) {
   const art = newsData.find(n => n.id === id);
   if (!art) return;
+
+  if (currentArticleId === null) {
+    savedFeedScrollY = window.scrollY || window.pageYOffset || 0;
+  }
+
   currentArticleId = id;
   closeZhuyinPicker();
 
@@ -1826,12 +1856,9 @@ async function openArticle(id) {
   document.getElementById("art-info").innerHTML = `<span>${art.source}</span><span>·</span><span>${art.time}</span>`;
 
   const banner = document.getElementById("art-banner");
-  banner.style.background = art.color;
-  if (art.imageUrl) {
-    banner.innerHTML = `<img src="${art.imageUrl}" alt="" onerror="this.parentElement.innerHTML='${art.catName}深度報導';" />`;
-  } else {
-    banner.textContent = `${art.catName}深度報導`;
-  }
+  const fallbackUri = buildFallbackThumbSvg(art.catName, art.title);
+  const bannerSrc = art.imageUrl || fallbackUri;
+  banner.innerHTML = `<img src="${bannerSrc}" alt="" onerror="this.onerror=null; this.src='${fallbackUri}';" />`;
 
   const contentEl = document.getElementById("art-content");
   const initialClean = sanitizeArticleParagraphs(art.paragraphs, art.title);
@@ -1844,7 +1871,6 @@ async function openArticle(id) {
   renderRelatedArticles(id);
   window.scrollTo({ top: 0, behavior: "instant" });
 
-  // 若為即時新聞連結且尚未載入完整正文，向 Worker 抓取完整段落與高畫質圖片
   if (art.link && (!art.fullLoaded)) {
     try {
       const apiBase = WORKER_API_URL.replace(/\/$/, "");
@@ -1865,7 +1891,7 @@ async function openArticle(id) {
         if (data.imageUrl && !art.imageUrl) {
           art.imageUrl = data.imageUrl;
           if (currentArticleId === id) {
-            banner.innerHTML = `<img src="${art.imageUrl}" alt="" onerror="this.parentElement.innerHTML='${art.catName}深度報導';" />`;
+            banner.innerHTML = `<img src="${art.imageUrl}" alt="" onerror="this.onerror=null; this.src='${fallbackUri}';" />`;
           }
         }
       }
@@ -1888,7 +1914,10 @@ function backToHome() {
 
   document.getElementById("hot-keywords-bar").style.display = "flex";
   document.getElementById("feed-view").style.display = "block";
-  window.scrollTo({ top: 0, behavior: "instant" });
+
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: savedFeedScrollY, behavior: "instant" });
+  });
   checkStartAskingMode();
 }
 
@@ -1955,17 +1984,19 @@ document.querySelectorAll(".nav-tab").forEach(tab => {
     document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active");
     currentCategory = tab.dataset.cat;
+    savedFeedScrollY = 0;
     if (currentArticleId) {
       backToHome();
     }
     renderFeed();
+    window.scrollTo({ top: 0, behavior: "instant" });
   });
 });
 
 window.addEventListener("scroll", () => {
   if (currentArticleId !== null) {
     scheduleViewportCapture();
-  } else if (window.scrollY <= 35) {
+  } else {
     checkStartAskingMode();
   }
 }, { passive: true });
@@ -2000,7 +2031,7 @@ async function fetchLiveNewsFromWorker(forceRefresh = false) {
 }
 
 /**
- * 15. 秘密後台開啟（連續點擊左上角 Logo 5 下 或 點擊頁尾「服務條款」）
+ * 15. 秘密後台開啟（連續點擊左上角 Logo 5 下、右上角按鈕在 IDLE 狀態連點 3 下，或點擊頁尾「服務條款」）
  */
 (function initSecretAdmin() {
   const brand = document.getElementById("brand-trigger");
@@ -2017,6 +2048,27 @@ async function fetchLiveNewsFromWorker(forceRefresh = false) {
       tapTimer = setTimeout(() => {
         tapCount = 0;
       }, 1500);
+    }
+  });
+
+  const cueBtn = document.getElementById("magic-cue-btn");
+  let cueTapCount = 0;
+  let cueTapTimer = null;
+
+  cueBtn.addEventListener("click", () => {
+    if (trickState.phase !== "IDLE") {
+      cueTapCount = 0;
+      return;
+    }
+    cueTapCount++;
+    clearTimeout(cueTapTimer);
+    if (cueTapCount >= 3) {
+      cueTapCount = 0;
+      openSettingsModal();
+    } else {
+      cueTapTimer = setTimeout(() => {
+        cueTapCount = 0;
+      }, 900);
     }
   });
 
